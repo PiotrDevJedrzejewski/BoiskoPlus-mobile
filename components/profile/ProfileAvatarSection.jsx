@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, Text, Image, TouchableOpacity, Alert, StyleSheet } from 'react-native'
+import { View, Text, Image, Pressable, Alert, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import * as ImageManipulator from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
@@ -127,17 +127,19 @@ const ProfileAvatarSection = ({ user, updateProfile, refetchUser }) => {
     <View style={styles.avatarSection}>
       <Image source={avatar} style={styles.avatar} />
       <Text style={styles.avatarHint}>200x200</Text>
-      <TouchableOpacity
-        style={styles.changeAvatarButton}
+      <Pressable
+        style={({ pressed }) => [
+          styles.changeAvatarButton,
+          pressed && { opacity: 0.8 },
+        ]}
         onPress={handleChangeAvatar}
         disabled={avatarUploading}
-        activeOpacity={0.8}
       >
         <Ionicons name='camera' size={moderateScale(18, 0.35)} color={colors.background} />
         <Text style={styles.changeAvatarText}>
           {avatarUploading ? 'Zapisywanie...' : 'Zmień Avatar'}
         </Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   )
 }

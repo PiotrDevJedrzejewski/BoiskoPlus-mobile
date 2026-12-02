@@ -13,10 +13,8 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
-  runOnJS,
   Easing,
 } from "react-native-reanimated";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
   useSocketStore,
   selectTotalUnreadMessages,
@@ -115,10 +113,6 @@ const QuickNavModal = ({ visible, onClose }) => {
     ],
   }));
 
-  const backdropTap = Gesture.Tap().onEnd(() => {
-    runOnJS(onClose)();
-  });
-
   return (
     <Modal
       visible={visible}
@@ -128,61 +122,63 @@ const QuickNavModal = ({ visible, onClose }) => {
       presentationStyle="overFullScreen"
       onRequestClose={onClose}
     >
-      <GestureDetector gesture={backdropTap}>
-        <Animated.View style={[styles.overlay, overlayAnimatedStyle]}>
-          <Animated.View
-            style={[
-              styles.container,
-              containerAnimatedStyle,
-              { marginTop: SPACING.md + insets.top },
-            ]}
-          >
-            {/* Header label */}
-            <View style={styles.header}>
-              <Ionicons
-                name="notifications"
-                size={18}
-                color={colors.secondaryText}
-              />
-              <Text style={styles.headerText}>Powiadomienia</Text>
-            </View>
+      <Animated.View style={[styles.overlay, overlayAnimatedStyle]}>
+        {/* Backdrop is a sibling below the card (not its parent),
+            so taps on the card never close the modal */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-            {/* Buttons row */}
-            <View style={styles.buttonsRow}>
-              {buttons.map((btn) => (
-                <View key={btn.key} style={styles.buttonWrapper}>
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.roundButton,
-                      pressed && styles.roundButtonPressed,
-                    ]}
-                    onPress={() => navigate(btn.path)}
-                    android_ripple={{
-                      color: colors.backgroundSecondary,
-                      borderless: false,
-                    }}
-                  >
-                    <Ionicons
-                      name={btn.icon}
-                      size={26}
-                      color={colors.primaryText}
-                    />
-                    {/* Badge - position absolute top-right */}
-                    {btn.count > 0 && (
-                      <View style={styles.badge}>
-                        <Text style={styles.badgeText}>
-                          {btn.count > 9 ? "9+" : btn.count}
-                        </Text>
-                      </View>
-                    )}
-                  </Pressable>
-                  <Text style={styles.buttonLabel}>{btn.label}</Text>
-                </View>
-              ))}
-            </View>
-          </Animated.View>
+        <Animated.View
+          style={[
+            styles.container,
+            containerAnimatedStyle,
+            { marginTop: SPACING.md + insets.top },
+          ]}
+        >
+          {/* Header label */}
+          <View style={styles.header}>
+            <Ionicons
+              name="notifications"
+              size={18}
+              color={colors.secondaryText}
+            />
+            <Text style={styles.headerText}>Powiadomienia</Text>
+          </View>
+
+          {/* Buttons row */}
+          <View style={styles.buttonsRow}>
+            {buttons.map((btn) => (
+              <View key={btn.key} style={styles.buttonWrapper}>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.roundButton,
+                    pressed && styles.roundButtonPressed,
+                  ]}
+                  onPress={() => navigate(btn.path)}
+                  android_ripple={{
+                    color: colors.backgroundSecondary,
+                    borderless: false,
+                  }}
+                >
+                  <Ionicons
+                    name={btn.icon}
+                    size={26}
+                    color={colors.primaryText}
+                  />
+                  {/* Badge - position absolute top-right */}
+                  {btn.count > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>
+                        {btn.count > 9 ? "9+" : btn.count}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+                <Text style={styles.buttonLabel}>{btn.label}</Text>
+              </View>
+            ))}
+          </View>
         </Animated.View>
-      </GestureDetector>
+      </Animated.View>
     </Modal>
   );
 };

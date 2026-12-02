@@ -5,7 +5,7 @@ import {
   View,
   FlatList,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Alert,
 } from "react-native";
@@ -456,16 +456,19 @@ const ChatRoom = () => {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.messageHeader}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.back()}
-          style={styles.backButton}
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && { opacity: 0.2 },
+          ]}
         >
           <Ionicons
             name="arrow-back"
             size={backIconSize}
             color={colors.primaryText}
           />
-        </TouchableOpacity>
+        </Pressable>
         <View style={styles.headerInfo}>
           <Text style={styles.headerUsername} numberOfLines={1}>
             {roomName}
@@ -476,8 +479,11 @@ const ChatRoom = () => {
             </Text>
           )}
         </View>
-        <TouchableOpacity
-          style={styles.settingsButton}
+        <Pressable
+          style={({ pressed }) => [
+            styles.settingsButton,
+            pressed && { opacity: 0.2 },
+          ]}
           onPress={() => setShowSettings(!showSettings)}
         >
           <Ionicons
@@ -485,16 +491,19 @@ const ChatRoom = () => {
             size={settingsIconSize}
             color={colors.primaryText}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Settings dropdown */}
       {showSettings && (
         <View style={styles.settingsDropdown}>
           {["1h", "12h", "24h", "1w", "permanent"].map((dur) => (
-            <TouchableOpacity
+            <Pressable
               key={dur}
-              style={styles.settingsOption}
+              style={({ pressed }) => [
+                styles.settingsOption,
+                pressed && { opacity: 0.2 },
+              ]}
               onPress={() => handleMuteChat(dur)}
             >
               <Text style={styles.settingsOptionText}>
@@ -504,14 +513,18 @@ const ChatRoom = () => {
                     ? "Wycisz na tydzień"
                     : `Wycisz na ${dur}`}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           ))}
-          <TouchableOpacity
-            style={[styles.settingsOption, styles.settingsOptionLast]}
+          <Pressable
+            style={({ pressed }) => [
+              styles.settingsOption,
+              styles.settingsOptionLast,
+              pressed && { opacity: 0.2 },
+            ]}
             onPress={handleUnmuteChat}
           >
             <Text style={styles.settingsOptionText}>Włącz powiadomienia</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       )}
 
@@ -613,10 +626,11 @@ const ChatRoom = () => {
           onSubmitEditing={handleSend}
           returnKeyType="send"
         />
-        <TouchableOpacity
-          style={[
+        <Pressable
+          style={({ pressed }) => [
             styles.sendButton,
             !input.trim() && styles.sendButtonDisabled,
+            pressed && { opacity: 0.2 },
           ]}
           onPress={handleSend}
           disabled={!input.trim()}
@@ -626,7 +640,7 @@ const ChatRoom = () => {
             size={sendIconSize}
             color={input.trim() ? colors.background : colors.thirdText}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
       <Animated.View style={keyboardPadding} />
     </View>

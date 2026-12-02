@@ -182,7 +182,8 @@ const createStyles = (colors) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      // backgroundColor: COLORS.background,
+      // bc musi być bo na ios nie działa.
+      backgroundColor: colors.background,
     },
     header: {
       flexDirection: 'row',

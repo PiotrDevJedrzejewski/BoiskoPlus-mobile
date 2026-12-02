@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, Pressable, View } from 'react-native'
 import { COLORS } from '../constants/colors'
 import { useResponsiveScale } from '../assets/utils/scaleUI.UX'
 
@@ -8,10 +8,13 @@ const FilterButton = ({ icon, label, isActive, onPress, color }) => {
   const styles = useMemo(() => createStyles(ui), [ui])
 
   return (
-    <TouchableOpacity
-      style={[styles.filterButton, isActive && styles.filterButtonActive]}
+    <Pressable
+      style={({ pressed }) => [
+        styles.filterButton,
+        isActive && styles.filterButtonActive,
+        pressed && { opacity: 0.7 },
+      ]}
       onPress={onPress}
-      activeOpacity={0.7}
     >
       {icon}
       <Text style={[styles.filterLabel, isActive && styles.filterLabelActive]}>
@@ -25,7 +28,7 @@ const FilterButton = ({ icon, label, isActive, onPress, color }) => {
             : styles.filterIndicatorOff,
         ]}
       />
-    </TouchableOpacity>
+    </Pressable>
   )
 }
 

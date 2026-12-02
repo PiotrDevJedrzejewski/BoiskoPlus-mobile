@@ -44192,6 +44192,78 @@
         "geolocation_source": "Bolesława Leśmiana, Osiedle 650-lecia, Zgierz, powiat zgierski, województwo łódzkie, 95-100, Polska"
       },
       "id": 2454
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.32582,
+          52.01716
+        ]
+      },
+      "properties": {
+        "kategoria": "orlik",
+        "nazwa": "Orlik Franciszków",
+        "miasto": "Franciszków",
+        "adres": "ul. Dębowa 25",
+        "geolocation_source": "25, Dębowa, Franciszków, gmina Wiskitki, powiat żyrardowski, województwo mazowieckie, 96-315, Polska"
+      },
+      "id": 2455
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.4852626,
+          52.054531
+        ]
+      },
+      "properties": {
+        "kategoria": "orlik",
+        "nazwa": "Orlik w Międzyborowie",
+        "miasto": "Międzyborów",
+        "adres": "ul. Staszica 5",
+        "geolocation_source": "Zespół Szkół Publicznych, 5, Stanisława Staszica, Międzyborów, gmina Jaktorów, powiat grodziski, województwo mazowieckie, 96-316, Polska"
+      },
+      "id": 2456
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.5170937,
+          51.9752712
+        ]
+      },
+      "properties": {
+        "kategoria": "orlik",
+        "nazwa": "Orlik Mszczonów",
+        "miasto": "Mszczonów",
+        "adres": "ul. Szkolna 3",
+        "geolocation_source": "Miejska Biblioteka Publiczna w Mszczonowie, 3, Szkolna, Mszczonów, gmina Mszczonów, powiat żyrardowski, województwo mazowieckie, 96-320, Polska"
+      },
+      "id": 2457
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          20.35742,
+          51.97583
+        ]
+      },
+      "properties": {
+        "kategoria": "orlik",
+        "nazwa": "Orlik Puszcza Mariańska",
+        "miasto": "Puszcza Mariańska",
+        "adres": "ul. Króla Jana Sobieskiego 42",
+        "geolocation_source": "42, Króla Jana Sobieskiego, Czerwoniak, Puszcza Mariańska, gmina Puszcza Mariańska, powiat żyrardowski, województwo mazowieckie, 96-330, Polska"
+      },
+      "id": 2458
     }
   ]
 }

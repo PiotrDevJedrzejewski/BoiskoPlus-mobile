@@ -4,7 +4,7 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
+  Pressable,
   FlatList,
   ActivityIndicator,
   Alert,
@@ -97,13 +97,15 @@ const InviteModal = ({ visible, onClose, eventId, invitedUserIds = [] }) => {
         <View style={styles.modalContainer}>
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity
-              style={styles.closeButton}
+            <Pressable
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && { opacity: 0.7 },
+              ]}
               onPress={onClose}
-              activeOpacity={0.7}
             >
               <Ionicons name='close' size={moderateScale(22, 0.35)} color={colors.PrimaryGreen} />
-            </TouchableOpacity>
+            </Pressable>
             <Text style={styles.headerText}>Zaproś znajomego</Text>
             <View style={{ width: moderateScale(36, 0.35) }} />
           </View>

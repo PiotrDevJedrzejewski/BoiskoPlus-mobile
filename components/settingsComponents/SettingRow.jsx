@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, TouchableOpacity, Switch } from 'react-native'
+import { StyleSheet, Text, View, Pressable, Switch } from 'react-native'
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { useThemedStyles } from '../../context/themeStore'
 import { SPACING, BORDER_RADIUS } from '../../Theme/StyleConstants'
@@ -20,10 +20,10 @@ const SettingRow = ({
   const IconComponent =
     iconFamily === 'material' ? MaterialCommunityIcons : Ionicons
 
-  const RowContainer = isSwitch ? View : TouchableOpacity
+  const RowContainer = isSwitch ? View : Pressable
   const containerProps = isSwitch
     ? {}
-    : { onPress, activeOpacity: 1, disabled }
+    : { onPress, disabled }
 
   return (
     <RowContainer

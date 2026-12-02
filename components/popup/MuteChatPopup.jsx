@@ -3,8 +3,7 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
   ActivityIndicator,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -61,10 +60,8 @@ const MuteChatModal = ({
       animationType='slide'
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.container}>
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.container}>
               {/* Header */}
               <View style={styles.header}>
                 <Ionicons
@@ -91,11 +88,13 @@ const MuteChatModal = ({
                   {/* Mute options */}
                   <View style={styles.optionsContainer}>
                     {MUTE_OPTIONS.map((option) => (
-                      <TouchableOpacity
+                      <Pressable
                         key={option.key}
-                        style={styles.optionItem}
+                        style={({ pressed }) => [
+                          styles.optionItem,
+                          pressed && { opacity: 0.7 },
+                        ]}
                         onPress={() => handleMute(option.key)}
-                        activeOpacity={0.7}
                       >
                         <Ionicons
                           name={option.icon}
@@ -103,7 +102,7 @@ const MuteChatModal = ({
                           color={colors.primaryText}
                         />
                         <Text style={styles.optionText}>{option.label}</Text>
-                      </TouchableOpacity>
+                      </Pressable>
                     ))}
                   </View>
 
@@ -111,14 +110,14 @@ const MuteChatModal = ({
                   <View style={styles.separator} />
 
                   {/* Unmute option */}
-                  <TouchableOpacity
-                    style={[
+                  <Pressable
+                    style={({ pressed }) => [
                       styles.unmuteButton,
                       !isMuted && styles.unmuteButtonDisabled,
+                      pressed && { opacity: 0.7 },
                     ]}
                     onPress={handleUnmute}
                     disabled={!isMuted}
-                    activeOpacity={0.7}
                   >
                     <Ionicons
                       name='notifications'
@@ -138,22 +137,22 @@ const MuteChatModal = ({
                         <Text style={styles.mutedBadgeText}>Wyciszono</Text>
                       </View>
                     )}
-                  </TouchableOpacity>
+                  </Pressable>
                 </>
               )}
 
               {/* Cancel button */}
-              <TouchableOpacity
-                style={styles.cancelButton}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.cancelButton,
+                  pressed && { opacity: 0.8 },
+                ]}
                 onPress={onClose}
-                activeOpacity={0.8}
               >
                 <Text style={styles.cancelButtonText}>Anuluj</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+              </Pressable>
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }

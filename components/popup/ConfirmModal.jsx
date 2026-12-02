@@ -3,8 +3,7 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
   ActivityIndicator,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -67,10 +66,8 @@ const ConfirmModal = ({
       animationType='fade'
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.container}>
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.container}>
               {/* Icon */}
               <Ionicons
                 name={getActionIcon()}
@@ -89,15 +86,15 @@ const ConfirmModal = ({
 
               {/* Buttons */}
               <View style={styles.buttonContainer}>
-                <TouchableOpacity
-                  style={[
+                <Pressable
+                  style={({ pressed }) => [
                     styles.button,
                     styles.confirmButton,
                     { backgroundColor: getActionColor() },
+                    pressed && { opacity: 0.8 },
                   ]}
                   onPress={onConfirm}
                   disabled={loading}
-                  activeOpacity={0.8}
                 >
                   {loading ? (
                     <ActivityIndicator size='small' color={colors.background} />
@@ -106,23 +103,24 @@ const ConfirmModal = ({
                       {confirmButtonText}
                     </Text>
                   )}
-                </TouchableOpacity>
+                </Pressable>
 
-                <TouchableOpacity
-                  style={[styles.button, styles.cancelButton]}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.button,
+                    styles.cancelButton,
+                    pressed && { opacity: 0.8 },
+                  ]}
                   onPress={onClose}
                   disabled={loading}
-                  activeOpacity={0.8}
                 >
                   <Text style={styles.cancelButtonText}>
                     {cancelButtonText}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }

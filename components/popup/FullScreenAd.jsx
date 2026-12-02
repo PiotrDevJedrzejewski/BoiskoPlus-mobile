@@ -4,8 +4,7 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { COLORS } from '../../constants/colors'
@@ -55,16 +54,18 @@ const FullScreenAd = ({ visible, onClose, onPremiumPress }) => {
       <View style={styles.overlay}>
         <View style={styles.container}>
           {/* Premium info */}
-          <TouchableOpacity
-            style={styles.premiumBanner}
+          <Pressable
+            style={({ pressed }) => [
+              styles.premiumBanner,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={handlePremiumPress}
-            activeOpacity={0.8}
           >
             <Ionicons name='diamond' size={ui.moderateScale(20, 0.35)} color={COLORS.secondary} />
             <Text style={styles.premiumText}>
               Zostań wspierającym i korzystaj  bez reklam! Kliknij, aby dowiedzieć się więcej.
             </Text>
-          </TouchableOpacity>
+          </Pressable>
 
           {/* Ad placeholder */}
           <View style={styles.adContainer}>
@@ -76,14 +77,16 @@ const FullScreenAd = ({ visible, onClose, onPremiumPress }) => {
           {/* Close button */}
           <View style={styles.buttonWrapper}>
             {canClose ? (
-              <TouchableOpacity
-                style={styles.closeButton}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.closeButton,
+                  pressed && { opacity: 0.8 },
+                ]}
                 onPress={onClose}
-                activeOpacity={0.8}
               >
                 <Ionicons name='close' size={ui.moderateScale(20, 0.35)} color={COLORS.background} />
                 <Text style={styles.closeButtonText}>Zamknij reklamę</Text>
-              </TouchableOpacity>
+              </Pressable>
             ) : (
               <View style={styles.countdownButton}>
                 <Text style={styles.countdownText}>

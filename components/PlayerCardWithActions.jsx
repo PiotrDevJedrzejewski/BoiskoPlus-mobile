@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { StyleSheet, Text, Pressable, View } from 'react-native'
 import { useThemedStyles } from '../context/themeStore'
 import { SPACING } from '../Theme/StyleConstants'
 import { scale, verticalScale, moderateScale, scaleFont } from '../Theme/ScalableStyles'
@@ -22,14 +22,17 @@ const ActionButtons = ({ actions = [] }) => {
       {actions.map((action) => {
         const { chip, text } = getChipStyles(action.type, styles)
         return (
-          <TouchableOpacity
+          <Pressable
             key={action.text}
-            style={[styles.actionChip, chip]}
+            style={({ pressed }) => [
+              styles.actionChip,
+              chip,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={action.handler}
-            activeOpacity={0.8}
           >
             <Text style={[styles.actionChipText, text]}>{action.text}</Text>
-          </TouchableOpacity>
+          </Pressable>
         )
       })}
     </View>

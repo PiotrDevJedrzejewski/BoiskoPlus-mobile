@@ -7,7 +7,6 @@ import {
   Pressable,
   ActivityIndicator,
   Alert,
-  InteractionManager,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import AntDesign from "@expo/vector-icons/AntDesign";
@@ -316,12 +315,12 @@ const SingleEvent = () => {
       // Toast dopiero po zamknięciu modala — pokazanie overlaya podczas
       // animacji zamykania natywnego Modala potrafi zamrozić dotyk
       // na niektórych Androidach (ghost window).
-      InteractionManager.runAfterInteractions(() => {
+      requestIdleCallback(() => {
         Toast.success("Pomyślnie wycofano z wydarzenia");
       });
     } catch (error) {
       setShowLeaveConfirm(false);
-      InteractionManager.runAfterInteractions(() => {
+      requestIdleCallback(() => {
         Toast.error(
           error?.response?.data?.msg ||
             "Nie możesz się wycofać z tego wydarzenia",

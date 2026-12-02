@@ -3,8 +3,7 @@ import {
   Text,
   View,
   Modal,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -44,10 +43,8 @@ const NotificationsModal = ({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.container}>
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.container}>
               {/* Header */}
               <View style={styles.header}>
                 <Ionicons
@@ -68,10 +65,12 @@ const NotificationsModal = ({
               {/* Notifications List */}
               <View style={styles.listContainer}>
                 {/* Chat notifications */}
-                <TouchableOpacity
-                  style={styles.notificationItem}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.notificationItem,
+                    pressed && { opacity: 0.7 },
+                  ]}
                   onPress={handleNavigateToChat}
-                  activeOpacity={0.7}
                 >
                   <View style={styles.notificationLeft}>
                     <Ionicons
@@ -96,13 +95,15 @@ const NotificationsModal = ({
                       {unreadMessages}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Event notifications */}
-                <TouchableOpacity
-                  style={styles.notificationItem}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.notificationItem,
+                    pressed && { opacity: 0.7 },
+                  ]}
                   onPress={handleNavigateToEvents}
-                  activeOpacity={0.7}
                 >
                   <View style={styles.notificationLeft}>
                     <Ionicons
@@ -129,21 +130,21 @@ const NotificationsModal = ({
                       {unreadEvents}
                     </Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               </View>
 
               {/* Close button */}
-              <TouchableOpacity
-                style={styles.closeButton}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.closeButton,
+                  pressed && { opacity: 0.8 },
+                ]}
                 onPress={onClose}
-                activeOpacity={0.8}
               >
                 <Text style={styles.closeButtonText}>Zamknij</Text>
-              </TouchableOpacity>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+              </Pressable>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 };

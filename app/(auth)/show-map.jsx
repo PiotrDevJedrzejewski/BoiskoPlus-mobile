@@ -8,7 +8,6 @@ import React, {
 import {
   StyleSheet,
   View,
-  TouchableOpacity,
   TextInput,
   Text,
   ActivityIndicator,
@@ -327,11 +326,19 @@ const ShowMap = () => {
 
       // Logika centrowania mapy w zależności od liczby znalezionych eventów
       if (events.length === 0) {
-        // Brak eventów - wyśrodkuj na województwie jeśli istnieje
-        if (finalRegion) {
+        // Brak eventów - wyśrodkuj na wyszukanym mieście (center z serwera),
+        // a gdy go brak, na województwie
+        const searchCenter = response.data.center;
+        const hasSearchCenter =
+          Number.isFinite(searchCenter?.latitude) &&
+          Number.isFinite(searchCenter?.longitude);
+
+        if (hasSearchCenter) {
+          flyTo([searchCenter.longitude, searchCenter.latitude], 12);
+        } else if (finalRegion) {
           flyToProvince(finalRegion);
-          Toast.info("Nie znaleziono wydarzeń w tym mieście.", "top");
         }
+        Toast.info("Nie znaleziono wydarzeń w tym mieście.", "top");
       } else if (events.length === 1) {
         // Jeden event - wyśrodkuj na nim
         const event = events[0];
@@ -504,18 +511,22 @@ const ShowMap = () => {
         <View style={styles.controlsContainer}>
           <Text style={styles.controlButtonTextLocation}>Znajdź</Text>
           <Pressable
-            style={styles.controlButton}
+            style={({ pressed }) => [
+              styles.controlButton,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={handleMyLocation}
-            activeOpacity={0.8}
           >
             <Ionicons name="locate" style={styles.controlIconBasic} />
           </Pressable>
 
           <Text style={styles.controlButtonTextLocation}>Boiska</Text>
           <Pressable
-            style={styles.controlButton}
+            style={({ pressed }) => [
+              styles.controlButton,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={() => setShowMarkers(!showMarkers)}
-            activeOpacity={0.8}
           >
             <Ionicons
               name={showMarkers ? "eye" : "eye-off"}
@@ -528,9 +539,11 @@ const ShowMap = () => {
 
           <Text style={styles.controlButtonTextLocation}>Mecze</Text>
           <Pressable
-            style={styles.controlButton}
+            style={({ pressed }) => [
+              styles.controlButton,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={() => setShowEvents(!showEvents)}
-            activeOpacity={0.8}
           >
             <MaterialIcons
               name={showEvents ? "location-on" : "location-off"}

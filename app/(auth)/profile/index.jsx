@@ -4,7 +4,7 @@ import {
   Text,
   View,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Alert,
 } from "react-native";
@@ -162,10 +162,12 @@ const Profile = () => {
 
         {/* Przyciski */}
         <View style={styles.buttonsSection}>
-          <TouchableOpacity
-            style={styles.button}
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={handleEditProfile}
-            activeOpacity={0.8}
           >
             <Ionicons
               name="create-outline"
@@ -173,12 +175,14 @@ const Profile = () => {
               color={colors.primaryText}
             />
             <Text style={styles.buttonText}>Edytuj profil</Text>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity
-            style={styles.button}
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={handleChangePassword}
-            activeOpacity={0.8}
           >
             <Ionicons
               name="key-outline"
@@ -186,12 +190,15 @@ const Profile = () => {
               color={colors.primaryText}
             />
             <Text style={styles.buttonText}>Zmień hasło</Text>
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity
-            style={[styles.button, styles.dangerButton]}
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              styles.dangerButton,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={handleDeleteAccount}
-            activeOpacity={0.8}
           >
             <Ionicons
               name="trash-outline"
@@ -201,7 +208,7 @@ const Profile = () => {
             <Text style={[styles.buttonText, styles.dangerButtonText]}>
               Usuń konto
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <BottomSpacer />
       </ScrollView>

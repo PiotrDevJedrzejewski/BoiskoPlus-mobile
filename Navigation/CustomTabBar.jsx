@@ -30,7 +30,7 @@ const NOTCH_RADIUS = 44;
 const NOTCH_DEPTH = 18;
 const FLOATING_BUTTON_SIZE = 64;
 const BUTTON_RADIUS = 32;
-const ICON_SIZE = 22;
+const ICON_SIZE = 22; // Adjust icon size based on bottom inset
 const PLUS_ICON_SIZE = 28;
 const PADDING_HORIZONTAL = 24;
 const BUTTON_CLEARANCE = 41; // px odstępu między krawędzią przycisku a krawędzią wcięcia
@@ -65,6 +65,8 @@ const CustomTabBar = React.memo(function CustomTabBar() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const totalUnreadMessages = useSocketStore(selectTotalUnreadMessages);
+
+  const iconResize = Math.max(ICON_SIZE, ICON_SIZE + insets.bottom / 4);
 
   // Hide tab bar on chat-room screen
   const hidden = pathname.includes("chat-room");
@@ -102,7 +104,6 @@ const CustomTabBar = React.memo(function CustomTabBar() {
 
   return (
     <View style={[styles.tabBar, { height: barHeight }]}>
-      <View style={[styles.bottomBackground, { height: insets.bottom }]} />
       <Svg width={width} height={pathHeight} style={styles.svgBackground}>
         <Path
           d={buildBackgroundPath(width, pathHeight)}
@@ -117,7 +118,7 @@ const CustomTabBar = React.memo(function CustomTabBar() {
         >
           <Ionicons
             name={startActive ? "home" : "home-outline"}
-            size={ICON_SIZE}
+            size={iconResize}
             color={startActive ? colors.primaryText : colors.thirdText}
           />
           <Text
@@ -136,7 +137,7 @@ const CustomTabBar = React.memo(function CustomTabBar() {
         >
           <Ionicons
             name={eventsActive ? "calendar" : "calendar-outline"}
-            size={ICON_SIZE}
+            size={iconResize}
             color={eventsActive ? colors.primaryText : colors.thirdText}
           />
           <Text
@@ -160,7 +161,7 @@ const CustomTabBar = React.memo(function CustomTabBar() {
         >
           <Ionicons
             name={mapActive ? "football" : "football-outline"}
-            size={ICON_SIZE}
+            size={iconResize}
             color={mapActive ? colors.primaryText : colors.thirdText}
           />
           <Text
@@ -169,7 +170,7 @@ const CustomTabBar = React.memo(function CustomTabBar() {
               { color: mapActive ? colors.primaryText : colors.thirdText },
             ]}
           >
-            MAPA
+            Mapa
           </Text>
         </Pressable>
 
@@ -177,7 +178,7 @@ const CustomTabBar = React.memo(function CustomTabBar() {
           <View>
             <Ionicons
               name={chatActive ? "chatbubbles" : "chatbubbles-outline"}
-              size={ICON_SIZE}
+              size={iconResize}
               color={chatActive ? colors.primaryText : colors.thirdText}
             />
             {totalUnreadMessages > 0 && (
@@ -204,6 +205,7 @@ const CustomTabBar = React.memo(function CustomTabBar() {
           <Ionicons name="add" size={PLUS_ICON_SIZE} color="#171B20" />
         </View>
       </Pressable>
+      <View style={[styles.bottomBackground, { height: insets.bottom }]} />
     </View>
   );
 });
@@ -215,6 +217,10 @@ const createStyles = (colors) =>
     tabBar: {
       width: "100%",
       backgroundColor: "transparent",
+      alignItems: "center",
+      justifyContent: "center",
+      position: "relative",
+
     },
     svgBackground: {
       position: "absolute",
@@ -222,18 +228,19 @@ const createStyles = (colors) =>
       left: 0,
       zIndex: 10,
     },
+    //tab bar safespace debug
     bottomBackground: {
+      width: "100%",
       position: "absolute",
       bottom: 0,
       left: 0,
-      width: "100%",
-      backgroundColor: "#000",
+      // backgroundColor: "red",
+      backgroundColor: colors.backgroundSecondary,
       zIndex: 5,
     },
 
     row: {
       flexDirection: "row",
-      paddingTop: 8,
       zIndex: 20,
     },
     tabItem: {
@@ -247,7 +254,7 @@ const createStyles = (colors) =>
     },
     tabLabel: {
       fontFamily: "ObjectFont",
-      fontSize: scaleFont(11, 0.35),
+      fontSize: scaleFont(12, 1),
       marginTop: 6,
     },
     floatingButtonWrapper: {

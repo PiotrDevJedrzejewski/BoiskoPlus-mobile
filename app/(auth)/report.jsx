@@ -5,7 +5,7 @@ import {
   View,
   ScrollView,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
@@ -125,13 +125,15 @@ const Report = () => {
     >
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleGoBack}
-          style={styles.backIconButton}
-          activeOpacity={0.7}
+          style={({ pressed }) => [
+            styles.backIconButton,
+            pressed && { opacity: 0.7 },
+          ]}
         >
           <Ionicons name='arrow-back' size={moderateScale(24, 0.35)} color={colors.PrimaryGreen} />
-        </TouchableOpacity>
+        </Pressable>
         <View style={styles.headerCenter}>
           <Ionicons name='flag' size={moderateScale(22, 0.35)} color={colors.PrimaryGreen} />
           <Text style={styles.headerText}>Zgłaszanie</Text>
@@ -214,14 +216,14 @@ const Report = () => {
 
         {/* Buttons */}
         <View style={styles.buttonsContainer}>
-          <TouchableOpacity
-            style={[
+          <Pressable
+            style={({ pressed }) => [
               styles.submitButton,
               loading && styles.submitButtonDisabled,
+              pressed && { opacity: 0.8 },
             ]}
             onPress={handleSubmit}
             disabled={loading}
-            activeOpacity={0.8}
           >
             {loading ? (
               <ActivityIndicator size='small' color={colors.background} />
@@ -231,16 +233,18 @@ const Report = () => {
                 <Ionicons name='send' size={moderateScale(18, 0.35)} color={colors.background} />
               </>
             )}
-          </TouchableOpacity>
+          </Pressable>
 
-          <TouchableOpacity
-            style={styles.cancelButton}
+          <Pressable
+            style={({ pressed }) => [
+              styles.cancelButton,
+              pressed && { opacity: 0.8 },
+            ]}
             onPress={handleGoBack}
             disabled={loading}
-            activeOpacity={0.8}
           >
             <Text style={styles.cancelButtonText}>Anuluj</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
         <BottomSpacer />
       </ScrollView>

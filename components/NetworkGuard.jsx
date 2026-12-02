@@ -5,8 +5,6 @@ import {
   StyleSheet,
   Modal,
   AppState,
-  BackHandler,
-  TouchableOpacity,
   Platform,
 } from "react-native";
 import * as Network from "expo-network";
@@ -15,12 +13,22 @@ import { Ionicons } from "@expo/vector-icons";
 import { COLORS } from "../constants/colors";
 import { useResponsiveScale } from "../assets/utils/scaleUI.UX";
 import spinner from "../assets/utils/spinner.json";
+import {
+  getAppVersion,
+  isVersionLower,
+  fetchMinAppVersion,
+} from "../assets/utils/appVersion";
+import UpdateRequiredModal from "./popup/UpdateRequiredModal";
 
 // ─── DEBUG SWITCH ─────────────────────────────────────────────────────────────
 // 0 = normalna praca
 // 1 = wymuś overlay "brak połączenia" (symulacja offline)
 // UWAGA: działa tylko w trybie __DEV__ — w produkcji ignorowane
 const DEBUG_FORCE_OFFLINE = 0;
+// 0 = normalna praca
+// 1 = wymuś ekran "wymagana aktualizacja" (symulacja starej wersji)
+// UWAGA: działa tylko w trybie __DEV__ — w produkcji ignorowane
+const DEBUG_FORCE_UPDATE = 0;
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── SERVER PING SWITCH ──────────────────────────────────────────────────────
@@ -43,11 +51,14 @@ const PING_TIMEOUT_MS = 35_000;
 const SERVER_FAILURES_BEFORE_OFFLINE = 2;
 
 /**
- * NetworkGuard — fullscreen blocking overlay when there's no connection.
+ * NetworkGuard — fullscreen blocking overlay when there's no connection
+ * or when the installed app version is no longer supported.
  *
- * Checks two things:
+ * Checks three things:
  *   1. Device has network (expo-network)
- *   2. Server is reachable (GET ping to /health)
+ *   2. Server is reachable (GET ping to /health, see SERVER_PING_ENABLED)
+ *   3. App version >= server minAppVersion (GET /health on start and on
+ *      return from background, independent of SERVER_PING_ENABLED)
  *
  * Props:
  *   serverUrl  – base URL to ping (defaults to env / fallback)
@@ -61,6 +72,8 @@ const NetworkGuard = ({ serverUrl, children }) => {
   const [retryCount, setRetryCount] = useState(0);
   // 'no_network' | 'server_unreachable' | 'server_error' | null
   const [offlineReason, setOfflineReason] = useState(null);
+  const [isUpdateRequired, setIsUpdateRequired] = useState(false);
+  const [requiredVersion, setRequiredVersion] = useState(null);
 
   const intervalRef = useRef(null);
   const onlinePingRef = useRef(null);
@@ -71,6 +84,10 @@ const NetworkGuard = ({ serverUrl, children }) => {
   // printed only when the reported state actually differs from the previous one.
   const lastCheckedStateRef = useRef(null);
   const lastListenerStateRef = useRef(null);
+  // Start and AppState resume can trigger the version check at the same time
+  const isCheckingVersionRef = useRef(false);
+
+  const appVersion = getAppVersion();
 
   // isInternetReachable on Android EMULATORS (not real devices) can return null/false
   // even when the emulator has internet — detect via __DEV__ + android only.
@@ -210,6 +227,54 @@ const NetworkGuard = ({ serverUrl, children }) => {
     }
   }, [pingUrl, isAndroidEmulator]);
 
+  // ─── App version check ──────────────────────
+  // Fail-open: if the request fails (e.g. Render cold start), the current
+  // state is kept — users are never blocked only because the server is slow.
+  const checkAppVersion = useCallback(async () => {
+    if (__DEV__ && DEBUG_FORCE_UPDATE === 1) {
+      console.log("[NetworkGuard] DEBUG_FORCE_UPDATE=1 → symulacja starej wersji");
+      setRequiredVersion("99.0.0");
+      setIsUpdateRequired(true);
+      return;
+    }
+
+    if (!appVersion || isCheckingVersionRef.current) {
+      return;
+    }
+
+    isCheckingVersionRef.current = true;
+
+    try {
+      const minAppVersion = await fetchMinAppVersion();
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      if (minAppVersion && isVersionLower(appVersion, minAppVersion)) {
+        console.log(
+          `[NetworkGuard] Update required: app ${appVersion} < min ${minAppVersion}`,
+        );
+        setRequiredVersion(minAppVersion);
+        setIsUpdateRequired(true);
+      } else {
+        setIsUpdateRequired(false);
+      }
+    } catch (err) {
+      console.log("[NetworkGuard] Version check failed:", err?.message);
+    } finally {
+      isCheckingVersionRef.current = false;
+    }
+  }, [appVersion]);
+
+  // Runs on mount and every time the connection comes back,
+  // so a user who started the app offline is still checked.
+  useEffect(() => {
+    if (!isOffline) {
+      checkAppVersion();
+    }
+  }, [isOffline, checkAppVersion]);
+
   // ─── Network state listener (device-level: WiFi/airplane mode instant detection) ──
   useEffect(() => {
     const sub = Network.addNetworkStateListener((state) => {
@@ -320,7 +385,11 @@ const NetworkGuard = ({ serverUrl, children }) => {
       appStateRef.current = next;
 
       if (wasBackground && next === "active") {
-        checkConnection();
+        checkConnection().then((ok) => {
+          if (ok) {
+            checkAppVersion();
+          }
+        });
       }
     });
 
@@ -336,7 +405,7 @@ const NetworkGuard = ({ serverUrl, children }) => {
         onlinePingRef.current = null;
       }
     };
-  }, [checkConnection]);
+  }, [checkConnection, checkAppVersion]);
 
   return (
     <>
@@ -377,17 +446,16 @@ const NetworkGuard = ({ serverUrl, children }) => {
               Ponawiam próbę połączenia...
               {retryCount > 0 ? ` (${retryCount})` : ""}
             </Text>
-
-            <TouchableOpacity
-              style={styles.exitButton}
-              onPress={() => BackHandler.exitApp()}
-              activeOpacity={0.75}
-            >
-              <Text style={styles.exitButtonText}>Zamknij aplikację</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </Modal>
+
+      {/* Offline screen has priority — the version can't be verified without connection */}
+      <UpdateRequiredModal
+        visible={isUpdateRequired && !isOffline}
+        currentVersion={appVersion}
+        requiredVersion={requiredVersion}
+      />
     </>
   );
 };
@@ -438,19 +506,6 @@ const createStyles = (ui) =>
       fontSize: ui.moderateScale(12, 0.35),
       color: COLORS.gray,
       marginTop: ui.verticalScale(12),
-    },
-    exitButton: {
-      marginTop: ui.verticalScale(24),
-      borderWidth: 1,
-      borderColor: COLORS.secondary,
-      borderRadius: ui.moderateScale(8, 0.35),
-      paddingHorizontal: ui.moderateScale(28, 0.35),
-      paddingVertical: ui.verticalScale(10),
-    },
-    exitButtonText: {
-      fontFamily: "Inter-SemiBold",
-      fontSize: ui.moderateScale(13, 0.35),
-      color: COLORS.secondary,
     },
   });
 

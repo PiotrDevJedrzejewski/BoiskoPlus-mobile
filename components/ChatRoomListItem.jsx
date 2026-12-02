@@ -78,9 +78,12 @@ const ChatRoomListItem = ({
 
   return (
     <Pressable
-      style={[styles.item, isSelected && styles.itemSelected]}
+      style={({ pressed }) => [
+        styles.item,
+        isSelected && styles.itemSelected,
+        pressed && { opacity: 0.8 },
+      ]}
       onPress={onPress}
-      activeOpacity={0.8}
     >
       <View style={styles.content}>
         {/* Notification badge */}

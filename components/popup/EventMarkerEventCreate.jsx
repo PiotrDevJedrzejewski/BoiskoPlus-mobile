@@ -3,8 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
   ScrollView,
   Modal,
 } from 'react-native'
@@ -40,18 +39,22 @@ const EventMarkerEventCreate = ({ orlikData, onClose }) => {
       animationType='fade'
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.container}>
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.container}>
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>
               {isList ? `Boiska (${places.length})` : 'Boisko'}
             </Text>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && { opacity: 0.2 },
+              ]}
+              onPress={onClose}
+            >
               <Ionicons name='close' size={24} color={colors.primaryText} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Lista miejsc */}
@@ -84,14 +87,16 @@ const EventMarkerEventCreate = ({ orlikData, onClose }) => {
                 </View>
 
                 {/* Przycisk tworzenia eventu */}
-                <TouchableOpacity
-                  style={styles.createButton}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.createButton,
+                    pressed && { opacity: 0.7 },
+                  ]}
                   onPress={() => handleCreateEvent(place)}
-                  activeOpacity={0.7}
                 >
                   <Ionicons name='add-circle' size={moderateScale(18, 0.35)} color={colors.background} />
                   <Text style={styles.createButtonText}>Stwórz</Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             ))}
           </ScrollView>
@@ -102,10 +107,8 @@ const EventMarkerEventCreate = ({ orlikData, onClose }) => {
               Kliknij "Stwórz" aby utworzyć wydarzenie w wybranym miejscu
             </Text>
           </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }

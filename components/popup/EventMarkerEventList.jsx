@@ -3,8 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
+  Pressable,
   ScrollView,
   Modal,
 } from 'react-native'
@@ -144,18 +143,22 @@ const EventMarkerEventList = ({ events, onClose }) => {
       animationType='fade'
       onRequestClose={onClose}
     >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback>
-            <View style={styles.container}>
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.container}>
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.headerTitle}>
               Wydarzenia ({events?.length || 0})
             </Text>
-            <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+            <Pressable
+              style={({ pressed }) => [
+                styles.closeButton,
+                pressed && { opacity: 0.2 },
+              ]}
+              onPress={onClose}
+            >
               <Ionicons name='close' size={moderateScale(24, 0.35)} color={colors.primaryText} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Lista eventów */}
@@ -164,11 +167,13 @@ const EventMarkerEventList = ({ events, onClose }) => {
             showsVerticalScrollIndicator={false}
           >
             {events?.map((event, index) => (
-              <TouchableOpacity
+              <Pressable
                 key={event._id || event.eventId || index}
-                style={styles.item}
+                style={({ pressed }) => [
+                  styles.item,
+                  pressed && { opacity: 0.7 },
+                ]}
                 onPress={() => handleEventPress(event._id || event.eventId)}
-                activeOpacity={0.7}
               >
                 {/* Ikona i typ gry */}
                 <View style={styles.iconSection}>
@@ -218,13 +223,11 @@ const EventMarkerEventList = ({ events, onClose }) => {
                   size={moderateScale(20, 0.35)}
                   color={colors.thirdText}
                 />
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </ScrollView>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
+        </Pressable>
+      </Pressable>
     </Modal>
   )
 }

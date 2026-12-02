@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native'
+import { StyleSheet, Text, View, Image, Pressable } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useThemedStyles } from '../context/themeStore'
 import { SPACING, BORDER_RADIUS } from '../Theme/StyleConstants'
@@ -29,10 +29,12 @@ const PlayerCard = ({ playerInfo, onPress }) => {
   }
 
   return (
-    <TouchableOpacity
-      style={styles.container}
+    <Pressable
+      style={({ pressed }) => [
+        styles.container,
+        pressed && { opacity: 0.8 },
+      ]}
       onPress={handlePress}
-      activeOpacity={0.8}
     >
       {/* Avatar */}
       <View style={styles.avatarContainer}>
@@ -60,7 +62,7 @@ const PlayerCard = ({ playerInfo, onPress }) => {
         <Text style={styles.statsText}>Rozegrane: {stats.gamesPlayed}</Text>
         <Text style={styles.statsText}>Polubień: {stats.totalLikes}</Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   )
 }
 

@@ -5,7 +5,7 @@ import {
   View,
   ScrollView,
   Image,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Platform,
 } from 'react-native'
@@ -208,12 +208,15 @@ const Ranking = () => {
             color={colors.Danger}
           />
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity
-            style={styles.retryButton}
+          <Pressable
+            style={({ pressed }) => [
+              styles.retryButton,
+              pressed && { opacity: 0.2 },
+            ]}
             onPress={() => fetchLeaderboard(sortBy)}
           >
             <Text style={styles.retryButtonText}>Spróbuj ponownie</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       ) : (
         <ScrollView

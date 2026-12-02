@@ -15,6 +15,7 @@ import {
   scheduleSummary,
 } from "../assets/utils/debugLogger";
 import { useThemeStore } from "../context/themeStore";
+import NetworkGuard from "../components/NetworkGuard";
 
 // Only AuthProvider at root — all other providers scoped to (auth) layout
 import { AuthProvider, useAuth } from "../context/AuthContext";
@@ -98,28 +99,32 @@ const Layout = () => {
         <KeyboardProvider>
           <AuthProvider>
             <AuthReadyBridge onResolved={handleAuthResolved} />
-            <Stack
-              screenOptions={{
-                headerStyle: { backgroundColor: colors.background },
-                headerTintColor: colors.secondary,
-                headerTitleStyle: {
-                  fontSize: 16,
-                },
-                header: (props) => <HeaderStack {...props} />,
-                gestureEnabled: false,
-              }}
-            >
-              {/* Public screens */}
-              <Stack.Screen name="index" options={{ headerShown: true }} />
-              <Stack.Screen name="login" options={{ headerShown: true }} />
-              <Stack.Screen name="register" options={{ headerShown: true }} />
-              <Stack.Screen name="rules" options={{ headerShown: true }} />
-              {/* Protected screens — providers are inside (auth)/_layout.jsx */}
-              <Stack.Screen
-                name="(auth)"
-                options={{ headerShown: false, gestureEnabled: false }}
-              />
-            </Stack>
+            {/* NetworkGuard at root so public screens (login, register) are
+                also covered by the offline and update-required screens */}
+            <NetworkGuard>
+              <Stack
+                screenOptions={{
+                  headerStyle: { backgroundColor: colors.background },
+                  headerTintColor: colors.secondary,
+                  headerTitleStyle: {
+                    fontSize: 16,
+                  },
+                  header: (props) => <HeaderStack {...props} />,
+                  gestureEnabled: false,
+                }}
+              >
+                {/* Public screens */}
+                <Stack.Screen name="index" options={{ headerShown: true }} />
+                <Stack.Screen name="login" options={{ headerShown: true }} />
+                <Stack.Screen name="register" options={{ headerShown: true }} />
+                <Stack.Screen name="rules" options={{ headerShown: true }} />
+                {/* Protected screens — providers are inside (auth)/_layout.jsx */}
+                <Stack.Screen
+                  name="(auth)"
+                  options={{ headerShown: false, gestureEnabled: false }}
+                />
+              </Stack>
+            </NetworkGuard>
             <ToastManager />
           </AuthProvider>
         </KeyboardProvider>

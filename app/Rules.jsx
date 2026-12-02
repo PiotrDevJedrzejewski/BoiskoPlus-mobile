@@ -4,7 +4,7 @@ import {
   Text,
   View,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
 } from "react-native";
 import { useThemedStyles } from "../context/themeStore";
 import { SPACING, BORDER_RADIUS } from "../Theme/StyleConstants";
@@ -33,14 +33,14 @@ const Rules = () => {
       <View style={styles.rulesContent}>
         <View style={styles.tabRow}>
           {TABS.map((tab, index) => (
-            <TouchableOpacity
+            <Pressable
               key={tab.label}
-              style={[
+              style={({ pressed }) => [
                 styles.tabButton,
                 activeTab === index && styles.tabButtonActive,
+                pressed && { opacity: 0.75 },
               ]}
               onPress={() => setActiveTab(index)}
-              activeOpacity={0.75}
             >
               <Text
                 style={[
@@ -50,7 +50,7 @@ const Rules = () => {
               >
                 {tab.label}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           ))}
         </View>
 

@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Dimensions,
-  InteractionManager,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -45,8 +44,8 @@ const DrawerModal = () => {
   const navigateTo = useCallback(
     (path) => {
       closeDrawer();
-      // Navigate after drawer close animation finishes (runs on UI thread, no setTimeout)
-      InteractionManager.runAfterInteractions(() => router.push(path));
+      // Defer navigation until the JS thread is idle so the drawer close animation can start smoothly
+      requestIdleCallback(() => router.push(path));
     },
     [closeDrawer, router],
   );

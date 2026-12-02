@@ -546,6 +546,7 @@ const FormEvent = ({
           }}
           placeholder="Np. Łódź"
           placeholderTextColor={colors.thirdText}
+          maxLength={40}
         />
 
         {/* Adres - Ulica i numer */}
@@ -565,13 +566,10 @@ const FormEvent = ({
             <TextInput
               style={styles.input}
               value={eventData.location.street}
-              onChangeText={(value) => {
-                if (!/\d/.test(value)) {
-                  handleChange("location.street", value);
-                }
-              }}
+              onChangeText={(value) => handleChange("location.street", value)}
               placeholder="Np. Sportowa"
               placeholderTextColor={colors.thirdText}
+              maxLength={60}
             />
           </View>
           <View style={styles.numberColumn}>
@@ -580,13 +578,16 @@ const FormEvent = ({
               style={styles.input}
               value={eventData.location.addressNumber}
               onChangeText={(value) => {
-                if (/^\d*$/.test(value)) {
+                // Allows numbers such as "12A", "22/26" or "5-7"
+                if (/^[0-9a-zA-Z/-]*$/.test(value)) {
                   handleChange("location.addressNumber", value);
                 }
               }}
-              keyboardType="numeric"
+              autoCapitalize="characters"
+              autoCorrect={false}
               placeholder="15"
               placeholderTextColor={colors.thirdText}
+              maxLength={13}
             />
           </View>
         </View>
@@ -880,10 +881,13 @@ const FormEvent = ({
 
         {/* Przycisk submit */}
         <Pressable
-          style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+          style={({ pressed }) => [
+            styles.submitButton,
+            loading && styles.submitButtonDisabled,
+            pressed && { opacity: 0.8 },
+          ]}
           onPress={handleSubmit}
           disabled={loading}
-          activeOpacity={0.8}
         >
           <Text style={styles.submitButtonText}>
             {loading

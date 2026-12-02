@@ -5,7 +5,7 @@ import {
   View,
   ScrollView,
   Image,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   Alert,
 } from 'react-native'
@@ -194,9 +194,15 @@ const ProfileUser = () => {
       <View style={styles.loadingContainer}>
         <Ionicons name='person-outline' size={moderateScale(64, 0.35)} color={colors.thirdText} />
         <Text style={styles.loadingText}>Nie znaleziono użytkownika</Text>
-        <TouchableOpacity style={styles.backButton} onPress={handleGoBack}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && { opacity: 0.2 },
+          ]}
+          onPress={handleGoBack}
+        >
           <Text style={styles.backButtonText}>Wróć</Text>
-        </TouchableOpacity>
+        </Pressable>
       </View>
     )
   }
@@ -205,13 +211,15 @@ const ProfileUser = () => {
     <View style={styles.container} pointerEvents='box-none'>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity
+        <Pressable
           onPress={handleGoBack}
-          style={styles.backIconButton}
-          activeOpacity={0.7}
+          style={({ pressed }) => [
+            styles.backIconButton,
+            pressed && { opacity: 0.7 },
+          ]}
         >
           <Ionicons name='arrow-back' size={moderateScale(24, 0.35)} color={colors.PrimaryGreen} />
-        </TouchableOpacity>
+        </Pressable>
         <View style={styles.headerCenter}>
           <Ionicons name='person-circle' size={moderateScale(26, 0.35)} color={colors.PrimaryGreen} />
           <Text style={styles.headerText}>Profil Gracza</Text>
@@ -260,11 +268,14 @@ const ProfileUser = () => {
           <View style={styles.buttonsSection}>
             {/* Friendship buttons */}
             {friendship && friendship.status === null && (
-              <TouchableOpacity
-                style={[styles.friendButton, friendshipLoading && styles.disabledButton]}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.friendButton,
+                  friendshipLoading && styles.disabledButton,
+                  pressed && { opacity: 0.8 },
+                ]}
                 onPress={handleSendFriendRequest}
                 disabled={friendshipLoading}
-                activeOpacity={0.8}
               >
                 {friendshipLoading ? (
                   <ActivityIndicator size='small' color={colors.background} />
@@ -274,15 +285,18 @@ const ProfileUser = () => {
                     <Text style={styles.friendButtonText}>Dodaj do znajomych</Text>
                   </>
                 )}
-              </TouchableOpacity>
+              </Pressable>
             )}
 
             {friendship && friendship.status === 'pending' && friendship.iAmRequester && (
-              <TouchableOpacity
-                style={[styles.friendButtonPending, friendshipLoading && styles.disabledButton]}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.friendButtonPending,
+                  friendshipLoading && styles.disabledButton,
+                  pressed && { opacity: 0.8 },
+                ]}
                 onPress={handleCancelRequest}
                 disabled={friendshipLoading}
-                activeOpacity={0.8}
               >
                 {friendshipLoading ? (
                   <ActivityIndicator size='small' color={colors.PrimaryGreen} />
@@ -292,38 +306,47 @@ const ProfileUser = () => {
                     <Text style={styles.friendButtonPendingText}>Anuluj zaproszenie</Text>
                   </>
                 )}
-              </TouchableOpacity>
+              </Pressable>
             )}
 
             {friendship && friendship.status === 'pending' && !friendship.iAmRequester && (
               <View style={styles.friendResponseRow}>
-                <TouchableOpacity
-                  style={[styles.acceptButton, friendshipLoading && styles.disabledButton]}
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.acceptButton,
+                    friendshipLoading && styles.disabledButton,
+                    pressed && { opacity: 0.8 },
+                  ]}
                   onPress={handleAcceptRequest}
                   disabled={friendshipLoading}
-                  activeOpacity={0.8}
                 >
                   <Ionicons name='checkmark' size={moderateScale(18, 0.35)} color={colors.background} />
                   <Text style={styles.acceptButtonText}>Akceptuj</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.rejectButton, friendshipLoading && styles.disabledButton]}
+                </Pressable>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.rejectButton,
+                    friendshipLoading && styles.disabledButton,
+                    pressed && { opacity: 0.8 },
+                  ]}
                   onPress={handleRejectRequest}
                   disabled={friendshipLoading}
-                  activeOpacity={0.8}
                 >
                   <Ionicons name='close' size={moderateScale(18, 0.35)} color={colors.Danger} />
                   <Text style={styles.rejectButtonText}>Odrzuć</Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             )}
 
             {friendship && friendship.status === 'accepted' && (
-              <TouchableOpacity
-                style={[styles.friendButtonAccepted, friendshipLoading && styles.disabledButton]}
+              <Pressable
+                style={({ pressed }) => [
+                  styles.friendButtonAccepted,
+                  friendshipLoading && styles.disabledButton,
+                  pressed && { opacity: 0.8 },
+                ]}
                 onPress={handleRemoveFriend}
                 disabled={friendshipLoading}
-                activeOpacity={0.8}
               >
                 {friendshipLoading ? (
                   <ActivityIndicator size='small' color={colors.border} />
@@ -333,29 +356,31 @@ const ProfileUser = () => {
                     <Text style={styles.friendButtonAcceptedText}>Znajomy ✓</Text>
                   </>
                 )}
-              </TouchableOpacity>
+              </Pressable>
             )}
 
             {/* Chat button */}
-            <TouchableOpacity
-              style={styles.chatButton}
+            <Pressable
+              style={({ pressed }) => [
+                styles.chatButton,
+                pressed && { opacity: 0.8 },
+              ]}
               onPress={handleChat}
-              activeOpacity={0.8}
             >
               <Ionicons name='chatbubble-outline' size={moderateScale(20, 0.35)} color={colors.primaryText} />
               <Text style={styles.chatButtonText}>Napisz</Text>
-            </TouchableOpacity>
+            </Pressable>
 
             {/* Like button */}
-            <TouchableOpacity
-              style={[
+            <Pressable
+              style={({ pressed }) => [
                 styles.likeButton,
                 isLiked && styles.likedButton,
                 likeLoading && styles.disabledButton,
+                pressed && { opacity: 0.8 },
               ]}
               onPress={handleLike}
               disabled={likeLoading}
-              activeOpacity={0.8}
             >
               {likeLoading ? (
                 <ActivityIndicator size='small' color={colors.primaryText} />
@@ -376,17 +401,19 @@ const ProfileUser = () => {
                   </Text>
                 </>
               )}
-            </TouchableOpacity>
+            </Pressable>
 
             {/* Report button */}
-            <TouchableOpacity
-              style={styles.reportButton}
+            <Pressable
+              style={({ pressed }) => [
+                styles.reportButton,
+                pressed && { opacity: 0.8 },
+              ]}
               onPress={handleReport}
-              activeOpacity={0.8}
             >
               <Ionicons name='flag-outline' size={moderateScale(20, 0.35)} color={colors.Danger} />
               <Text style={styles.reportButtonText}>Zgłoś użytkownika</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
         <BottomSpacer />

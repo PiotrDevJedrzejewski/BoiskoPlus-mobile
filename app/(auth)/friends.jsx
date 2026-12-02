@@ -2,11 +2,11 @@ import { useState, useCallback, useRef } from 'react'
 import {
   ActivityIndicator,
   Dimensions,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  TouchableOpacity,
   View,
 } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -131,9 +131,12 @@ const FriendsScreen = () => {
               autoCapitalize='none'
             />
             {searchInput.length > 0 && (
-              <TouchableOpacity onPress={handleClearSearch} style={styles.clearButton}>
+              <Pressable
+                onPress={handleClearSearch}
+                style={({ pressed }) => [styles.clearButton, pressed && { opacity: 0.2 }]}
+              >
                 <Ionicons name='close-circle' size={moderateScale(20, 0.35)} color={colors.thirdText} />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
         </View>
@@ -167,22 +170,30 @@ const FriendsScreen = () => {
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Zaproszenia</Text>
                 <View style={styles.filterTabs}>
-                  <TouchableOpacity
-                    style={[styles.filterTab, pendingFilter === 'incoming' && styles.filterTabActive]}
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.filterTab,
+                      pendingFilter === 'incoming' && styles.filterTabActive,
+                      pressed && { opacity: 0.2 },
+                    ]}
                     onPress={() => setPendingFilter('incoming')}
                   >
                     <Text style={[styles.filterTabText, pendingFilter === 'incoming' && styles.filterTabTextActive]}>
                       Przychodzące{incoming.length > 0 ? ` (${incoming.length})` : ''}
                     </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[styles.filterTab, pendingFilter === 'outgoing' && styles.filterTabActive]}
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.filterTab,
+                      pendingFilter === 'outgoing' && styles.filterTabActive,
+                      pressed && { opacity: 0.2 },
+                    ]}
                     onPress={() => setPendingFilter('outgoing')}
                   >
                     <Text style={[styles.filterTabText, pendingFilter === 'outgoing' && styles.filterTabTextActive]}>
                       Wysłane{outgoing.length > 0 ? ` (${outgoing.length})` : ''}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 </View>
               </View>
 
