@@ -3,6 +3,7 @@ import { Image, Text, View, Pressable, StyleSheet } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import LogoBoiskoPlus from '../assets/images/NeoBoiskoPlus.png'
 import { Ionicons } from '@expo/vector-icons'
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useSocketStore, selectTotalUnreadMessages } from '../context/socketStore'
 import { useDrawer } from '../context/DrawerContext'
 import QuickNavModal from '../components/popup/QuickNavModal'
@@ -25,6 +26,7 @@ const HeaderDrawer = () => {
     const { styles, colors } = useThemedStyles(createStyles)
 
     const totalBadge = unreadEventsCount + unreadInvitesCount + unreadFriendRequestsCount + totalUnreadMessages
+    const readyCheck = 1
 
     return (
         <>
@@ -76,6 +78,11 @@ const HeaderDrawer = () => {
                                 <Text style={styles.badgeText}>
                                     {totalBadge > 9 ? '9+' : totalBadge}
                                 </Text>
+                            </View>
+                        )}
+                        {readyCheck > 0 && (
+                            <View style={styles.ReadyCheckBadge}>
+                              <MaterialCommunityIcons name="checkbox-marked-circle-plus-outline" size={20} color={colors.PrimaryYellow} />
                             </View>
                         )}
                     </View>
@@ -133,8 +140,8 @@ const createStyles = (colors) => StyleSheet.create({
     },
     notificationBadge: {
         position: 'absolute',
-        top: -verticalScale(5),
-        right: -SPACING.xs,
+        top: -verticalScale(8),
+        right: -verticalScale(8),
         backgroundColor: colors.Danger,
         borderRadius: BORDER_RADIUS.xl,
         minWidth: scale(18),
@@ -142,6 +149,11 @@ const createStyles = (colors) => StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: scale(4),
+    },
+    ReadyCheckBadge: {
+        position: 'absolute',
+        bottom: -verticalScale(10),
+        left: -verticalScale(10),
     },
     badgeText: {
         color: '#fff',

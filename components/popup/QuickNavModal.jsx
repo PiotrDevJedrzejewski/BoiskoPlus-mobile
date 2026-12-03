@@ -20,6 +20,7 @@ import {
   selectTotalUnreadMessages,
 } from "../../context/socketStore";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
 import { useThemedStyles } from "../../context/themeStore";
 import { SPACING, BORDER_RADIUS } from "../../Theme/StyleConstants";
@@ -46,6 +47,8 @@ const QuickNavModal = ({ visible, onClose }) => {
   const totalUnreadMessages = useSocketStore(selectTotalUnreadMessages);
 
   const progress = useSharedValue(0);
+
+  const readyCheck = 1
 
   useEffect(() => {
     progress.value = withTiming(visible ? 1 : 0, {
@@ -177,6 +180,18 @@ const QuickNavModal = ({ visible, onClose }) => {
               </View>
             ))}
           </View>
+          {/* Ready Check Badge */}
+          {/* Ewentualnie dodać komponent listy jezeli będzie wiecej niż 1 */}
+           {readyCheck > 0 && (
+             <View style={styles.ReadyCheckBadge}>
+               <View style={styles.ReadycheckInfo}>
+                 <Text style={styles.ReadyCheckTitle}>Nazwa wydarzenia</Text>
+                 <Text style={styles.ReadyCheckDate}>Godzina wydarzenia</Text>
+                 <Text style={styles.ReadyCheckStatus}>Twój status</Text>
+               </View>
+                <MaterialCommunityIcons name="checkbox-marked-circle-plus-outline" size={30} color={colors.PrimaryYellow} />
+             </View>
+           )}
         </Animated.View>
       </Animated.View>
     </Modal>
@@ -266,6 +281,40 @@ const createStyles = (colors) =>
     badgeText: {
       color: "#fff",
       fontSize: scaleFont(10, 0.25),
+      fontFamily: "BarlowCondensed-Bold",
+    },
+    ReadyCheckBadge: {
+      marginTop: SPACING.md,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: BORDER_RADIUS.md,
+      paddingVertical: SPACING.sm,
+      paddingHorizontal: SPACING.md,
+      backgroundColor: colors.background,
+      gap: SPACING.sm,
+    },
+    ReadycheckInfo: {
+      flexDirection: "column",
+      alignItems: "flex-start",
+      justifyContent: "center",
+      gap: SPACING.xxs,
+    },
+    ReadyCheckTitle: {
+      color: colors.primaryText,
+      fontSize: scaleFont(14, 0.35),
+      fontFamily: "BarlowCondensed-Bold",
+    },
+    ReadyCheckDate: {
+      color: colors.secondaryText,
+      fontSize: scaleFont(12, 0.35),
+      fontFamily: "BarlowCondensed-Bold",
+    },
+    ReadyCheckStatus: {
+      color: colors.PrimaryGreen,
+      fontSize: scaleFont(12, 0.35),
       fontFamily: "BarlowCondensed-Bold",
     },
   });
