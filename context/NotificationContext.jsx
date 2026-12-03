@@ -17,12 +17,20 @@ import Constants from "expo-constants";
 import customFetch from "../assets/utils/customFetch";
 import { useAuth } from "./AuthContext";
 import { useSocketStore } from "./socketStore";
+import { useReadyCheckStore } from "./readyCheckStore";
 import { useDeepLinkStore } from "./deepLinkStore";
 import {
   dbg,
   useDebugMount,
   useProviderRenderCount,
 } from "../assets/utils/debugLogger";
+
+const READY_CHECK_PUSH_TYPES = [
+  "readyCheckOpened",
+  "readyCheckIncomplete",
+  "readyCheckTimeChanged",
+  "eventScheduleChanged",
+];
 
 const NotificationContext = createContext();
 
@@ -58,11 +66,22 @@ const defaultPreferences = {
  * Wyjątek: jeśli chcemy wyświetlić np. banner - ustawiamy shouldShowAlert.
  */
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: false, // In-app obsługuje SocketIoContext
-    shouldPlaySound: false, // Dźwięk obsługuje SocketIoContext (expo-audio)
-    shouldSetBadge: true, // Badge zawsze aktualizuj
-  }),
+  handleNotification: async (notification) => {
+    const type = notification?.request?.content?.data?.type;
+    // Ready Check has no global socket, so its pushes must be visible in foreground.
+    // Other types stay silent here: in-app notifications are handled by SocketIoContext.
+    const isReadyCheckPush = READY_CHECK_PUSH_TYPES.includes(type);
+    if (isReadyCheckPush) {
+      useReadyCheckStore.getState().fetchActiveReadyChecks();
+    }
+    return {
+      shouldShowAlert: isReadyCheckPush,
+      shouldShowBanner: isReadyCheckPush,
+      shouldShowList: isReadyCheckPush,
+      shouldPlaySound: isReadyCheckPush,
+      shouldSetBadge: true,
+    };
+  },
 });
 
 /**
@@ -86,6 +105,10 @@ const setupNotificationChannels = async () => {
     });
     await Notifications.setNotificationChannelAsync("event-reminders", {
       name: "Przypomnienia o wydarzeniach",
+      importance: Notifications.AndroidImportance.HIGH,
+    });
+    await Notifications.setNotificationChannelAsync("ready-checks", {
+      name: "Ready Check",
       importance: Notifications.AndroidImportance.HIGH,
     });
   }
@@ -236,6 +259,25 @@ export const NotificationProvider = ({ children }) => {
   // więc nawigacja nigdy nie trafia na niezalogowanego usera.
   // ───────────────────────────────────────────────
   const resolveNotificationRoute = useCallback((data) => {
+    if (
+      (data?.type === "readyCheckOpened" ||
+        data?.type === "readyCheckTimeChanged") &&
+      data?.eventId
+    ) {
+      return {
+        pathname: "/(auth)/ready-check",
+        params: { eventId: data.eventId },
+      };
+    }
+    if (data?.type === "readyCheckIncomplete" && data?.eventId) {
+      return {
+        pathname: "/(auth)/events-managment/edit-event",
+        params: { id: data.eventId, tab: "players" },
+      };
+    }
+    if (data?.type === "eventScheduleChanged" && data?.eventId) {
+      return { pathname: "/(auth)/single-event", params: { id: data.eventId } };
+    }
     if (data?.screen === "chat" && data?.roomId) {
       return {
         pathname: "/(auth)/chat-room",
@@ -272,11 +314,15 @@ export const NotificationProvider = ({ children }) => {
       handledNotificationIdRef.current = id;
 
       const data = response.notification?.request?.content?.data;
+      if (READY_CHECK_PUSH_TYPES.includes(data?.type)) {
+        useReadyCheckStore.getState().fetchActiveReadyChecks();
+      }
       const route = resolveNotificationRoute(data);
       if (!route) return;
 
-      // Wejście z pusha "konsumuje" powiadomienie in-app dla tego eventu
-      if (data?.eventId) {
+      // Wejście z pusha "konsumuje" powiadomienie in-app dla tego eventu.
+      // Ready Check pushes have no in-app entry in the store, so there is nothing to consume.
+      if (data?.eventId && !READY_CHECK_PUSH_TYPES.includes(data?.type)) {
         const store = useSocketStore.getState();
         store.markEventAsRead(data.eventId).catch(() => {});
         store.clearInvite(data.eventId);

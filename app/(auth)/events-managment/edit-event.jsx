@@ -74,13 +74,15 @@ const EditEvent = () => {
 
   const { styles, colors } = useThemedStyles(createStyles);
   const router = useRouter();
-  const { id } = useLocalSearchParams();
+  const { id, tab } = useLocalSearchParams();
   const { removeOwnerEvent } = useDashboard();
 
   const [loading, setLoading] = useState(true);
   const [event, setEvent] = useState(null);
   const [users, setUsers] = useState([]);
-  const [activeTab, setActiveTab] = useState("requests");
+  const [activeTab, setActiveTab] = useState(
+    tab === "players" ? "players" : "requests",
+  );
   const [showEditForm, setShowEditForm] = useState(false);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);

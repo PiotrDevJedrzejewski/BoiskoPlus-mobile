@@ -70,6 +70,10 @@ const AuthLayout = () => {
                       name="chat-room"
                       options={{ animation: "slide_from_right" }}
                     />
+                    <Stack.Screen
+                      name="ready-check"
+                      options={{ animation: "slide_from_right" }}
+                    />
                   </Stack>
                 </View>
 

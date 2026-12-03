@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   BackHandler,
+  FlatList,
   Modal,
   Pressable,
   StyleSheet,
@@ -19,6 +20,8 @@ import {
   useSocketStore,
   selectTotalUnreadMessages,
 } from "../../context/socketStore";
+import { useReadyCheckStore } from "../../context/readyCheckStore";
+import { formatEventDateLabel } from "../../assets/utils/eventDisplay";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
@@ -32,6 +35,18 @@ import {
 } from "../../Theme/ScalableStyles";
 
 const ANIMATION_DURATION = 200;
+const MAX_VISIBLE_READY_CHECKS = 3;
+
+const getReadyCheckStatusInfo = (readyCheck, colors) => {
+  if (readyCheck.myStatus === "pending") {
+    return { label: "Nie potwierdzono", color: colors.PrimaryYellow };
+  }
+  if (readyCheck.myStatus === "ready") {
+    return { label: "Gotowy", color: colors.PrimaryGreen };
+  }
+  // No participant entry (organizer who does not play).
+  return { label: "Organizator", color: colors.secondaryText };
+};
 
 const QuickNavModal = ({ visible, onClose }) => {
   const router = useRouter();
@@ -48,7 +63,15 @@ const QuickNavModal = ({ visible, onClose }) => {
 
   const progress = useSharedValue(0);
 
-  const readyCheck = 1
+  const activeReadyChecks = useReadyCheckStore((s) => s.activeReadyChecks);
+  const [readyCheckItemHeight, setReadyCheckItemHeight] = useState(0);
+
+  // The list is refreshed in the background, but the modal should never show a stale one.
+  useEffect(() => {
+    if (visible) {
+      useReadyCheckStore.getState().fetchActiveReadyChecks();
+    }
+  }, [visible]);
 
   useEffect(() => {
     progress.value = withTiming(visible ? 1 : 0, {
@@ -74,6 +97,62 @@ const QuickNavModal = ({ visible, onClose }) => {
     },
     [onClose, router],
   );
+
+  // Item height is measured (font scaling makes it unpredictable); each item also has marginTop.
+  const readyCheckListStyle =
+    readyCheckItemHeight > 0
+      ? {
+          maxHeight:
+            MAX_VISIBLE_READY_CHECKS * (readyCheckItemHeight + SPACING.md),
+        }
+      : null;
+
+  const renderReadyCheckItem = ({ item, index }) => {
+    const statusInfo = getReadyCheckStatusInfo(item, colors);
+    return (
+      <Pressable
+        style={({ pressed }) => [
+          styles.ReadyCheckBadge,
+          pressed && styles.ReadyCheckBadgePressed,
+        ]}
+        onPress={() =>
+          navigate({
+            pathname: "/(auth)/ready-check",
+            params: { eventId: item.eventId },
+          })
+        }
+        onLayout={
+          index === 0
+            ? (event) =>
+                setReadyCheckItemHeight(event.nativeEvent.layout.height)
+            : undefined
+        }
+        android_ripple={{
+          color: colors.backgroundSecondary,
+          borderless: false,
+        }}
+      >
+        <View style={styles.ReadycheckInfo}>
+          <Text style={styles.ReadyCheckTitle} numberOfLines={1}>
+            {item.eventName}
+          </Text>
+          <Text style={styles.ReadyCheckDate}>
+            {formatEventDateLabel(item)}
+          </Text>
+          <Text
+            style={[styles.ReadyCheckStatus, { color: statusInfo.color }]}
+          >
+            {statusInfo.label}
+          </Text>
+        </View>
+        <MaterialCommunityIcons
+          name="checkbox-marked-circle-plus-outline"
+          size={30}
+          color={statusInfo.color}
+        />
+      </Pressable>
+    );
+  };
 
   const buttons = [
     {
@@ -180,18 +259,15 @@ const QuickNavModal = ({ visible, onClose }) => {
               </View>
             ))}
           </View>
-          {/* Ready Check Badge */}
-          {/* Ewentualnie dodać komponent listy jezeli będzie wiecej niż 1 */}
-           {readyCheck > 0 && (
-             <View style={styles.ReadyCheckBadge}>
-               <View style={styles.ReadycheckInfo}>
-                 <Text style={styles.ReadyCheckTitle}>Nazwa wydarzenia</Text>
-                 <Text style={styles.ReadyCheckDate}>Godzina wydarzenia</Text>
-                 <Text style={styles.ReadyCheckStatus}>Twój status</Text>
-               </View>
-                <MaterialCommunityIcons name="checkbox-marked-circle-plus-outline" size={30} color={colors.PrimaryYellow} />
-             </View>
-           )}
+          {/* Ready Check list - max 3 items visible, the rest scrolls */}
+          {activeReadyChecks.length > 0 && (
+            <FlatList
+              data={activeReadyChecks}
+              keyExtractor={(item) => String(item.eventId)}
+              renderItem={renderReadyCheckItem}
+              style={readyCheckListStyle}
+            />
+          )}
         </Animated.View>
       </Animated.View>
     </Modal>
@@ -296,11 +372,15 @@ const createStyles = (colors) =>
       backgroundColor: colors.background,
       gap: SPACING.sm,
     },
+    ReadyCheckBadgePressed: {
+      backgroundColor: colors.backgroundSecondary,
+    },
     ReadycheckInfo: {
+      flexShrink: 1,
       flexDirection: "column",
       alignItems: "flex-start",
       justifyContent: "center",
-      gap: SPACING.xxs,
+      gap: SPACING.xs,
     },
     ReadyCheckTitle: {
       color: colors.primaryText,

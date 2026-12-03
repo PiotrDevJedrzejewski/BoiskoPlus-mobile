@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   StyleSheet,
   Text,
@@ -30,8 +31,33 @@ const ConfirmModal = ({
   confirmButtonText = 'TAK',
   cancelButtonText = 'NIE',
   loading = false,
+  confirmDelaySeconds = 0,
 }) => {
   const { styles, colors } = useThemedStyles(createStyles)
+  const [secondsLeft, setSecondsLeft] = useState(confirmDelaySeconds)
+
+  // Restarting on each open keeps the delay in front of every confirmation, not only the first
+  useEffect(() => {
+    if (!visible) {
+      return
+    }
+    setSecondsLeft(confirmDelaySeconds)
+    if (confirmDelaySeconds <= 0) {
+      return
+    }
+    const intervalId = setInterval(() => {
+      setSecondsLeft((current) => {
+        if (current <= 1) {
+          clearInterval(intervalId)
+          return 0
+        }
+        return current - 1
+      })
+    }, 1000)
+    return () => clearInterval(intervalId)
+  }, [visible, confirmDelaySeconds])
+
+  const isWaitingForDelay = secondsLeft > 0
 
   const getActionColor = () => {
     switch (actionType) {
@@ -92,15 +118,18 @@ const ConfirmModal = ({
                     styles.confirmButton,
                     { backgroundColor: getActionColor() },
                     pressed && { opacity: 0.8 },
+                    isWaitingForDelay && { opacity: 0.5 },
                   ]}
                   onPress={onConfirm}
-                  disabled={loading}
+                  disabled={loading || isWaitingForDelay}
                 >
                   {loading ? (
                     <ActivityIndicator size='small' color={colors.background} />
                   ) : (
                     <Text style={styles.confirmButtonText}>
-                      {confirmButtonText}
+                      {isWaitingForDelay
+                        ? `${confirmButtonText} (${secondsLeft})`
+                        : confirmButtonText}
                     </Text>
                   )}
                 </Pressable>

@@ -30,6 +30,7 @@ import {
   _getChatListeners,
   _getNotificationListeners,
 } from "./socketStore";
+import { useReadyCheckStore } from "./readyCheckStore";
 import {
   dbg,
   useDebugMount,
@@ -40,7 +41,7 @@ import {
 // SOCKET CONFIG
 // =====================================================
 
-const getSocketUrl = () => {
+export const getSocketUrl = () => {
   return (
     Constants.expoConfig?.extra?.socketUrl ||
     process.env.EXPO_PUBLIC_SERVER_URL_SOCKET ||
@@ -54,7 +55,7 @@ const isSessionExpiredError = (error) => {
   return error?.data?.type === "SESSION_EXPIRED";
 };
 
-const getSocketOptions = () => ({
+export const getSocketOptions = () => ({
   transports: ["polling", "websocket"],
   upgrade: true,
   // Funkcja jest wywoływana przy każdej próbie połączenia, więc po zmianie hasła
@@ -153,6 +154,7 @@ export const SocketIoProvider = ({ children }) => {
       const isAuthenticated = user && user.userID && user.userID !== null;
       if (!isAuthenticated) {
         useSocketStore.getState().disconnectSockets();
+        useReadyCheckStore.getState().resetReadyChecks();
         return;
       }
 
@@ -292,8 +294,25 @@ export const SocketIoProvider = ({ children }) => {
 
     if (prevId && !currentId) {
       useSocketStore.getState().disconnectSockets();
+      useReadyCheckStore.getState().resetReadyChecks();
     }
   }, [user?.userID]);
+
+  // ═════════════════════════════════════════════════
+  // EFFECT: Lista otwartych Ready Checków (start sesji + zmiana statusu eventu)
+  // ═════════════════════════════════════════════════
+
+  useEffect(() => {
+    if (!user?.userID) return;
+    useReadyCheckStore.getState().fetchActiveReadyChecks();
+  }, [user?.userID]);
+
+  // Leaving/joining an event can close or change an open Ready Check.
+  const lastStatusUpdate = useSocketStore((s) => s.lastStatusUpdate);
+  useEffect(() => {
+    if (!lastStatusUpdate) return;
+    useReadyCheckStore.getState().fetchActiveReadyChecks();
+  }, [lastStatusUpdate]);
 
   // ═════════════════════════════════════════════════
   // EFFECT: Cleanup socketów przy unmount
@@ -357,6 +376,8 @@ export const SocketIoProvider = ({ children }) => {
 
       // ── Powrót do foreground: wznów połączenie ──
       if (wasBackground && isNowActive && user?.userID) {
+        useReadyCheckStore.getState().fetchActiveReadyChecks();
+
         const { chatSocket: cs, notificationSocket: ns } =
           useSocketStore.getState();
 

@@ -68,8 +68,9 @@ const CustomTabBar = React.memo(function CustomTabBar() {
 
   const iconResize = Math.max(ICON_SIZE, ICON_SIZE + insets.bottom / 4);
 
-  // Hide tab bar on chat-room screen
-  const hidden = pathname.includes("chat-room");
+  // Hide tab bar on full-screen routes that need the whole viewport
+  const hidden =
+    pathname.includes("chat-room") || pathname.includes("ready-check");
 
   const handlePress = useCallback(
     (path) => {

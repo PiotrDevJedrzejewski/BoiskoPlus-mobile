@@ -28,7 +28,7 @@ Main areas of the repository include:
 
 - `app/` — Expo Router screens and routes
 - `components/` — reusable React Native components
-- `assets/` — shared application resources and code, including `hook/`, `utils/`, `data/`, `song/`, `fonts/`, and other assets
+- `assets/` — shared application resources and code, including `hooks/`, `utils/`, `data/`, `song/`, `fonts/`, and other assets
 - `constants/` — application constants
 - `context/` — shared application state; currently contains a mix of React Context and Zustand-based state
 - `Navigation/` — navigation-related code
@@ -75,7 +75,7 @@ Reuse existing implementations whenever appropriate instead of introducing anoth
 
 In particular:
 
-- inspect `assets/hook/` before creating a new hook
+- inspect `assets/hooks/` before creating a new hook
 - inspect `assets/utils/` before creating a new utility
 - inspect existing contexts before creating another context
 - inspect existing components before creating a duplicate component

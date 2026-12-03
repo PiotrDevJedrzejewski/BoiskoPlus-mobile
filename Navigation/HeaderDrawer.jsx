@@ -5,6 +5,7 @@ import LogoBoiskoPlus from '../assets/images/NeoBoiskoPlus.png'
 import { Ionicons } from '@expo/vector-icons'
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useSocketStore, selectTotalUnreadMessages } from '../context/socketStore'
+import { useReadyCheckStore, selectHasActiveReadyChecks } from '../context/readyCheckStore'
 import { useDrawer } from '../context/DrawerContext'
 import QuickNavModal from '../components/popup/QuickNavModal'
 import { useRouter } from 'expo-router'
@@ -26,7 +27,7 @@ const HeaderDrawer = () => {
     const { styles, colors } = useThemedStyles(createStyles)
 
     const totalBadge = unreadEventsCount + unreadInvitesCount + unreadFriendRequestsCount + totalUnreadMessages
-    const readyCheck = 1
+    const hasActiveReadyChecks = useReadyCheckStore(selectHasActiveReadyChecks)
 
     return (
         <>
@@ -80,7 +81,7 @@ const HeaderDrawer = () => {
                                 </Text>
                             </View>
                         )}
-                        {readyCheck > 0 && (
+                        {hasActiveReadyChecks && (
                             <View style={styles.ReadyCheckBadge}>
                               <MaterialCommunityIcons name="checkbox-marked-circle-plus-outline" size={20} color={colors.PrimaryYellow} />
                             </View>
