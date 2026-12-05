@@ -1,41 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { formatEventDateLabel } from "../../assets/utils/eventDisplay";
 import { useThemedStyles } from "../../context/themeStore";
 import { SPACING, BORDER_RADIUS } from "../../Theme/StyleConstants";
-import { scale, scaleFont } from "../../Theme/ScalableStyles";
+import { scaleFont } from "../../Theme/ScalableStyles";
 
 const TIME_TO_START_REFRESH_MS = 30 * 1000;
 
-const STATE_LABELS = {
-  scheduled: "Zaplanowany",
-  open: "Otwarty",
-  closed: "Zamknięty",
-  skipped: "Pominięty",
-};
-
 const formatTimeToStart = (remainingMs) => {
-  if (remainingMs <= 0) {
-    return "Wydarzenie się rozpoczęło";
-  }
-
   const totalMinutes = Math.ceil(remainingMs / 60000);
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
 
   if (hours === 0) {
-    return `Start za ${minutes} min`;
+    return `${minutes} min`;
   }
   if (minutes === 0) {
-    return `Start za ${hours} h`;
+    return `${hours} h`;
   }
-  return `Start za ${hours} h ${minutes} min`;
+  return `${hours} h ${minutes} min`;
 };
 
-const ReadyCheckHeader = ({ readyCheckState, isLive }) => {
-  const { styles } = useThemedStyles(createStyles);
-  const { event, readyCheck, summary, serverNow } = readyCheckState;
+const ReadyCheckHeader = ({ readyCheckState }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
+  const { event, serverNow } = readyCheckState;
 
   // The phone clock can be off, so the countdown runs on the server's time.
   const serverOffsetMsRef = useRef(0);
@@ -57,38 +47,34 @@ const ReadyCheckHeader = ({ readyCheckState, isLive }) => {
   }, []);
 
   const startMs = new Date(event.startDateTime).getTime();
-  const timeToStartLabel = Number.isNaN(startMs)
-    ? ""
-    : formatTimeToStart(startMs - nowOnServerMs);
+  if (Number.isNaN(startMs)) {
+    return null;
+  }
+
+  const remainingMs = startMs - nowOnServerMs;
+  const hasStarted = remainingMs <= 0;
 
   return (
     <View style={styles.container}>
-      <Text style={styles.eventName} numberOfLines={2}>
-        {event.eventName}
-      </Text>
-      <Text style={styles.dateLabel}>{formatEventDateLabel(event)}</Text>
-      {timeToStartLabel !== "" && (
-        <Text style={styles.timeToStart}>{timeToStartLabel}</Text>
+      {!hasStarted && (
+        <Text style={styles.label}>Twoja gra rozpoczyna się za:</Text>
       )}
 
-      <View style={styles.row}>
-        <Text style={styles.stateLabel}>
-          Stan: {STATE_LABELS[readyCheck.state] || readyCheck.state}
-        </Text>
-        <View style={styles.liveIndicator}>
-          <View style={[styles.liveDot, isLive && styles.liveDot_active]} />
-          <Text style={styles.liveText}>
-            {isLive ? "Na żywo" : "Brak połączenia live"}
+      <View style={styles.countdownBox}>
+        <View style={styles.countdownBox_left}>
+          <Ionicons
+            name="time-outline"
+            size={scaleFont(24, 0.35)}
+            color={colors.PrimaryGreen}
+          />
+          <Text style={styles.countdownBox_time}>
+            {hasStarted
+              ? "Wydarzenie się rozpoczęło"
+              : formatTimeToStart(remainingMs)}
           </Text>
         </View>
-      </View>
-
-      <View style={styles.row}>
-        <Text style={styles.counter}>
-          Gotowi: {summary.ready}/{summary.maxPlayers}
-        </Text>
-        <Text style={styles.counter}>
-          W składzie: {summary.active}/{summary.maxPlayers}
+        <Text style={styles.countdownBox_date}>
+          {formatEventDateLabel(event)}
         </Text>
       </View>
     </View>
@@ -100,61 +86,41 @@ export default ReadyCheckHeader;
 const createStyles = (colors) =>
   StyleSheet.create({
     container: {
-      backgroundColor: colors.secondaryCard,
-      borderRadius: BORDER_RADIUS.lg,
-      borderWidth: 1,
-      borderColor: colors.border,
-      padding: SPACING.md,
+      gap: SPACING.sm,
       marginBottom: SPACING.md,
-      gap: SPACING.xs,
+      marginTop: SPACING.md,
     },
-    eventName: {
-      fontSize: scaleFont(20, 0.35),
-      fontFamily: "BarlowCondensed-Bold",
-      color: colors.primaryText,
-    },
-    dateLabel: {
+    label: {
       fontSize: scaleFont(14, 0.35),
       fontFamily: "Inter-Regular",
       color: colors.secondaryText,
     },
-    timeToStart: {
-      fontSize: scaleFont(14, 0.35),
-      fontFamily: "Inter-SemiBold",
-      color: colors.PrimaryYellow,
-    },
-    row: {
+    countdownBox: {
       flexDirection: "row",
+      alignItems: "center",
       justifyContent: "space-between",
-      alignItems: "center",
-      marginTop: SPACING.sm,
+      gap: SPACING.sm,
+      backgroundColor: colors.GlowGreen,
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.PrimaryGreen,
+      paddingVertical: SPACING.md,
+      paddingHorizontal: SPACING.md,
     },
-    stateLabel: {
-      fontSize: scaleFont(14, 0.35),
-      fontFamily: "Inter-SemiBold",
-      color: colors.primaryText,
-    },
-    counter: {
-      fontSize: scaleFont(14, 0.35),
-      fontFamily: "Inter-Regular",
-      color: colors.primaryText,
-    },
-    liveIndicator: {
+    countdownBox_left: {
       flexDirection: "row",
       alignItems: "center",
-      gap: SPACING.xs,
+      gap: SPACING.sm,
+      flexShrink: 1,
     },
-    liveDot: {
-      width: scale(8),
-      height: scale(8),
-      borderRadius: scale(4),
-      backgroundColor: colors.InactiveIcon,
+    countdownBox_time: {
+      fontSize: scaleFont(22, 0.35),
+      fontFamily: "Inter-SemiBold",
+      color: colors.PrimaryGreen,
+      flexShrink: 1,
     },
-    liveDot_active: {
-      backgroundColor: colors.OnlineDot,
-    },
-    liveText: {
-      fontSize: scaleFont(12, 0.3),
+    countdownBox_date: {
+      fontSize: scaleFont(13, 0.35),
       fontFamily: "Inter-Regular",
       color: colors.secondaryText,
     },

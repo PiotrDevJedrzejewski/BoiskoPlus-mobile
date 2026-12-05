@@ -60,7 +60,7 @@ export const useReadyCheck = (eventId) => {
       } else {
         setNotFound(false);
         setErrorMessage(
-          error.response?.data?.msg || "Nie udało się pobrać Ready Check",
+          error.response?.data?.msg || "Nie udało się pobrać przypomnienia",
         );
       }
     }
@@ -81,7 +81,11 @@ export const useReadyCheck = (eventId) => {
         if (requestId === latestRequestIdRef.current) {
           applyReadyCheckState(response.data);
         }
-        useReadyCheckStore.getState().fetchActiveReadyChecks();
+        // When live, the server echoes readyCheckChanged to this socket too and that handler
+        // refreshes the active list - refreshing here as well would double the request.
+        if (!isLive) {
+          useReadyCheckStore.getState().fetchActiveReadyChecks();
+        }
         return { success: true };
       } catch (error) {
         // The state may have changed on the server (e.g. 409 after the start), so reload it.
@@ -95,7 +99,7 @@ export const useReadyCheck = (eventId) => {
         setSavingReadiness(false);
       }
     },
-    [eventId, refresh],
+    [eventId, refresh, isLive],
   );
 
   useFocusEffect(

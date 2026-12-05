@@ -45,7 +45,7 @@ const GameTypeButton = ({ title, value, isSelected, pressHandler }) => {
   };
 
   return (
-    <Pressable onPress={pressHandler} style={styles.btn}>
+    <Pressable onPress={pressHandler} style={[styles.btn, isSelected ? styles.selectedBtnBorder : ""]}>
       <Image source={getIconIMG(value)} style={{ width: 30, height: 30 }} />
       <Text style={[styles.btnText, isSelected && styles.selectedBtnText]}>
         {title}
@@ -81,4 +81,7 @@ const createStyles = (colors) =>
       flexShrink: 1,
       textAlign: "center",
     },
+    selectedBtnBorder: {
+      borderColor: colors.PrimaryGreen
+    }
   });

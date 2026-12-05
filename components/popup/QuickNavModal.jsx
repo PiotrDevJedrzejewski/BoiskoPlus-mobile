@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect } from "react";
 import {
   BackHandler,
   FlatList,
@@ -35,7 +35,6 @@ import {
 } from "../../Theme/ScalableStyles";
 
 const ANIMATION_DURATION = 200;
-const MAX_VISIBLE_READY_CHECKS = 3;
 
 const getReadyCheckStatusInfo = (readyCheck, colors) => {
   if (readyCheck.myStatus === "pending") {
@@ -64,7 +63,6 @@ const QuickNavModal = ({ visible, onClose }) => {
   const progress = useSharedValue(0);
 
   const activeReadyChecks = useReadyCheckStore((s) => s.activeReadyChecks);
-  const [readyCheckItemHeight, setReadyCheckItemHeight] = useState(0);
 
   // The list is refreshed in the background, but the modal should never show a stale one.
   useEffect(() => {
@@ -98,16 +96,7 @@ const QuickNavModal = ({ visible, onClose }) => {
     [onClose, router],
   );
 
-  // Item height is measured (font scaling makes it unpredictable); each item also has marginTop.
-  const readyCheckListStyle =
-    readyCheckItemHeight > 0
-      ? {
-          maxHeight:
-            MAX_VISIBLE_READY_CHECKS * (readyCheckItemHeight + SPACING.md),
-        }
-      : null;
-
-  const renderReadyCheckItem = ({ item, index }) => {
+  const renderReadyCheckItem = ({ item }) => {
     const statusInfo = getReadyCheckStatusInfo(item, colors);
     return (
       <Pressable
@@ -120,12 +109,6 @@ const QuickNavModal = ({ visible, onClose }) => {
             pathname: "/(auth)/ready-check",
             params: { eventId: item.eventId },
           })
-        }
-        onLayout={
-          index === 0
-            ? (event) =>
-                setReadyCheckItemHeight(event.nativeEvent.layout.height)
-            : undefined
         }
         android_ripple={{
           color: colors.backgroundSecondary,
@@ -259,14 +242,16 @@ const QuickNavModal = ({ visible, onClose }) => {
               </View>
             ))}
           </View>
-          {/* Ready Check list - max 3 items visible, the rest scrolls */}
+          {/* Ready Check list - grows with content, scrolls when the modal hits its maxHeight */}
           {activeReadyChecks.length > 0 && (
-            <FlatList
-              data={activeReadyChecks}
-              keyExtractor={(item) => String(item.eventId)}
-              renderItem={renderReadyCheckItem}
-              style={readyCheckListStyle}
-            />
+            <View style={styles.ReadyCheckContainer}>
+              <FlatList
+                data={activeReadyChecks}
+                keyExtractor={(item) => String(item.eventId)}
+                renderItem={renderReadyCheckItem}
+                style={styles.ReadyCheckList}
+              />
+            </View>
           )}
         </Animated.View>
       </Animated.View>
@@ -294,6 +279,7 @@ const createStyles = (colors) =>
       borderWidth: 1,
       borderColor: colors.border,
       minWidth: scale(240),
+      maxHeight: verticalScale(400),
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.4,
@@ -371,6 +357,15 @@ const createStyles = (colors) =>
       paddingHorizontal: SPACING.md,
       backgroundColor: colors.background,
       gap: SPACING.sm,
+    },
+    ReadyCheckContainer:{
+      maxWidth:scale(240),
+      // Lets the list shrink (and scroll) inside the modal's maxHeight.
+      flexShrink: 1,
+    },
+    ReadyCheckList: {
+      // FlatList defaults to flexGrow: 1 and would stretch the modal to its maxHeight.
+      flexGrow: 0,
     },
     ReadyCheckBadgePressed: {
       backgroundColor: colors.backgroundSecondary,

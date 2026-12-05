@@ -14,6 +14,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Toast } from "toastify-react-native";
 
 import PlayerCard from "../../components/PlayerCard";
+import PlayerCardUnregister from "../../components/PlayerCardUnregister";
 import EventSimpleCard from "../../components/Cards/EventSimpleCard";
 import ConfirmModal from "../../components/popup/ConfirmModal";
 import FullScreenAd from "../../components/popup/FullScreenAd";
@@ -30,6 +31,7 @@ import { dbg, useDebugMount } from "../../assets/utils/debugLogger";
 import {
   getEventOccupancy,
   getEventSquad,
+  getUnregisteredPlayersCount,
   formatEventDateLabel,
   formatEventFormat,
   getGameTypeLabel,
@@ -444,6 +446,7 @@ const SingleEvent = () => {
 
   const occupancy = getEventOccupancy(event);
   const squad = getEventSquad(event);
+  const unregisteredPlayersCount = getUnregisteredPlayersCount(event);
   const progress =
     squad.max > 0 ? Math.min(1, Math.max(0, squad.current / squad.max)) : 0;
 
@@ -792,13 +795,16 @@ const SingleEvent = () => {
           </View>
         ) : (
           <View style={styles.Players}>
+            {unregisteredPlayersCount > 0 && (
+              <PlayerCardUnregister count={unregisteredPlayersCount} />
+            )}
             {playersLoading ? (
               <ActivityIndicator color={colors.PrimaryGreen} />
             ) : players.length > 0 ? (
               players.map((player) => (
                 <PlayerCard key={player._id} playerInfo={player} />
               ))
-            ) : (
+            ) : unregisteredPlayersCount > 0 ? null : (
               <Text style={styles.Players_empty}>
                 Brak zaakceptowanych uczestników
               </Text>

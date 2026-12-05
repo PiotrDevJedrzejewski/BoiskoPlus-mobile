@@ -38,7 +38,7 @@ import {
 
 const GAME_TYPES = [
   { label: "Piłka nożna", value: "football" },
-  { label: "Koszykówka", value: "basketball" },
+  { label: ["Koszy", "\n","kówka"], value: "basketball" },
   { label: "Siatkówka", value: "volleyball" },
   { label: "Tenis", value: "tennis" },
   { label: "Tenis stołowy", value: "table tennis" },
@@ -1097,7 +1097,7 @@ const createStyles = (colors) =>
       justifyContent: "flex-start",
       width: "23%",
       borderWidth: 1,
-      borderColor: colors.PrimaryYellow,
+      borderColor: colors.border,
     },
     mapJump: {
       flexDirection: "row",

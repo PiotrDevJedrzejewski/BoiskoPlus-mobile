@@ -14,6 +14,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Toast } from "toastify-react-native";
 import EventSimpleCard from "../../../components/Cards/EventSimpleCard";
 import PlayerCardWithActions from "../../../components/PlayerCardWithActions";
+import PlayerCardUnregister from "../../../components/PlayerCardUnregister";
 import FormEvent from "../../../components/FormEvent";
 import ConfirmModal from "../../../components/popup/ConfirmModal";
 import InviteModal from "../../../components/popup/InviteModal";
@@ -24,6 +25,7 @@ import customFetch from "../../../assets/utils/customFetch";
 import { useDashboard } from "../../../context/DashboardContext";
 import {
   getEventOccupancy,
+  getUnregisteredPlayersCount,
   formatEventDateLabel,
   formatEventFormat,
   getGameTypeLabel,
@@ -231,6 +233,7 @@ const EditEvent = () => {
   }
 
   const occupancy = getEventOccupancy(event);
+  const unregisteredPlayersCount = getUnregisteredPlayersCount(event);
 
   // Pozycje informacji 1:1 z single-event.jsx
   const infoItems = [
@@ -458,9 +461,12 @@ const EditEvent = () => {
               ))}
 
             {/* Uczestnicy */}
-            {activeTab === "players" &&
-              (accepted.length > 0 ? (
-                accepted.map((userStatus) => (
+            {activeTab === "players" && (
+              <>
+                {unregisteredPlayersCount > 0 && (
+                  <PlayerCardUnregister count={unregisteredPlayersCount} />
+                )}
+                {accepted.map((userStatus) => (
                   <PlayerCardWithActions
                     key={userStatus._id}
                     player={toPlayerInfo(userStatus)}
@@ -476,10 +482,12 @@ const EditEvent = () => {
                       },
                     ]}
                   />
-                ))
-              ) : (
-                <Text style={styles.emptyText}>Brak uczestników</Text>
-              ))}
+                ))}
+                {accepted.length === 0 && unregisteredPlayersCount === 0 && (
+                  <Text style={styles.emptyText}>Brak uczestników</Text>
+                )}
+              </>
+            )}
 
             {/* Informacje — InfoGrid 1:1 z single-event.jsx */}
             {activeTab === "info" && (

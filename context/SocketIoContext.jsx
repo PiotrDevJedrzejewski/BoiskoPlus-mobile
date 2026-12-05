@@ -42,6 +42,15 @@ import {
 // =====================================================
 
 export const getSocketUrl = () => {
+  const isDev = process.env.EXPO_MODE === "development" || __DEV__;
+
+  // In development sockets must hit the same local server as REST,
+  // so the URL is taken from customFetch without the "/api/v1" suffix.
+  if (isDev) {
+    const restBaseUrl = customFetch.defaults.baseURL;
+    return restBaseUrl.replace(/\/api\/v1\/?$/, "");
+  }
+
   return (
     Constants.expoConfig?.extra?.socketUrl ||
     process.env.EXPO_PUBLIC_SERVER_URL_SOCKET ||

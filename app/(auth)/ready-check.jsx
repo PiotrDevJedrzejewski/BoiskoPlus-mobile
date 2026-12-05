@@ -17,8 +17,14 @@ import { Toast } from "toastify-react-native";
 import ReadyCheckHeader from "../../components/ready-check/ReadyCheckHeader";
 import ReadyCheckTabs from "../../components/ready-check/ReadyCheckTabs";
 import ReadyCheckParticipantRow from "../../components/ready-check/ReadyCheckParticipantRow";
+import EventSimpleCard from "../../components/Cards/EventSimpleCard";
+import PlayerCardUnregister from "../../components/PlayerCardUnregister";
 import ConfirmModal from "../../components/popup/ConfirmModal";
 import customFetch from "../../assets/utils/customFetch";
+import {
+  getEventSquad,
+  getUnregisteredPlayersCount,
+} from "../../assets/utils/eventDisplay";
 import { useReadyCheck } from "../../assets/hooks/useReadyCheck";
 import { useAuth } from "../../context/AuthContext";
 import { useSocketStore } from "../../context/socketStore";
@@ -41,18 +47,33 @@ const formatClockTime = (isoDate) => {
   });
 };
 
+// Left and rejected entries are technical history, so the screen lists only active ones.
 const getParticipantsForTab = (participants, activeTab) => {
-  if (activeTab === "left") {
+  if (activeTab === "all") {
     return participants.filter(
       (participant) =>
-        participant.status === "left" || participant.status === "rejected",
+        participant.status === "ready" || participant.status === "pending",
     );
   }
   return participants.filter((participant) => participant.status === activeTab);
 };
 
-// Explains why the "pending"/"ready" button is disabled, or returns null when it is usable.
-const getReadinessDisabledReason = (readyCheckState, requiredStatus) => {
+// Maps the Ready Check role/status to the participation badge shown on EventSimpleCard.
+const getMyEventStatus = (currentUser) => {
+  if (currentUser.role === "organizer") {
+    return "owner";
+  }
+  if (currentUser.status === "pending" || currentUser.status === "ready") {
+    return "accepted";
+  }
+  if (currentUser.status === "rejected") {
+    return "rejected";
+  }
+  return null;
+};
+
+// Explains why the readiness button is disabled, or returns null when it is usable.
+const getReadinessDisabledReason = (readyCheckState) => {
   const { readyCheck, currentUser } = readyCheckState;
   const isActiveParticipant =
     currentUser.status === "pending" || currentUser.status === "ready";
@@ -64,19 +85,14 @@ const getReadinessDisabledReason = (readyCheckState, requiredStatus) => {
   }
   if (readyCheck.state === "scheduled") {
     return readyCheck.triggerAt
-      ? `Ready Check otworzy się o ${formatClockTime(readyCheck.triggerAt)}`
-      : "Ready Check jeszcze się nie otworzył";
+      ? `Potwierdzanie gotowości otworzy się o ${formatClockTime(readyCheck.triggerAt)}`
+      : "Potwierdzanie gotowości jeszcze się nie otworzyło";
   }
   if (readyCheck.state === "skipped") {
-    return "Ready Check nie jest aktywny dla tego terminu";
+    return "Potwierdzanie gotowości nie jest aktywne dla tego terminu";
   }
   if (readyCheck.state === "closed") {
     return "Wydarzenie się rozpoczęło";
-  }
-  if (currentUser.status !== requiredStatus) {
-    return requiredStatus === "pending"
-      ? "Obecność została już potwierdzona"
-      : "Obecność nie została jeszcze potwierdzona";
   }
   return null;
 };
@@ -95,22 +111,13 @@ const getLeaveDisabledReason = (readyCheckState) => {
   return null;
 };
 
-const getActionForTab = (activeTab, readyCheckState) => {
-  if (activeTab === "pending") {
-    return {
-      label: "Potwierdź obecność",
-      disabledReason: getReadinessDisabledReason(readyCheckState, "pending"),
-    };
-  }
-  if (activeTab === "ready") {
-    return {
-      label: "Wycofaj gotowość",
-      disabledReason: getReadinessDisabledReason(readyCheckState, "ready"),
-    };
-  }
+const getReadinessAction = (readyCheckState) => {
+  const isReady = readyCheckState.currentUser.status === "ready";
   return {
-    label: "Opuść wydarzenie",
-    disabledReason: getLeaveDisabledReason(readyCheckState),
+    label: isReady ? "Wycofaj gotowość" : "Potwierdź gotowość",
+    icon: isReady ? "close" : "checkmark",
+    nextReady: !isReady,
+    disabledReason: getReadinessDisabledReason(readyCheckState),
   };
 };
 
@@ -126,7 +133,6 @@ const ReadyCheckScreen = () => {
     loading,
     notFound,
     errorMessage,
-    isLive,
     savingReadiness,
     refresh,
     setReady,
@@ -144,20 +150,14 @@ const ReadyCheckScreen = () => {
     }
   };
 
+  const openEvent = () => {
+    router.push(`/(auth)/single-event?id=${eventId}`);
+  };
+
   const handleSetReady = async (ready) => {
     const result = await setReady(ready);
     if (!result.success) {
       Toast.error(result.message, "top");
-    }
-  };
-
-  const handleActionPress = () => {
-    if (activeTab === "pending") {
-      handleSetReady(true);
-    } else if (activeTab === "ready") {
-      handleSetReady(false);
-    } else {
-      setShowLeaveModal(true);
     }
   };
 
@@ -210,7 +210,16 @@ const ReadyCheckScreen = () => {
           color={colors.PrimaryGreen}
         />
       </Pressable>
-      <Text style={styles.topBar_title}>Ready Check</Text>
+      <View style={styles.topBar_titleRow}>
+        <Ionicons
+          name="notifications"
+          size={scaleFont(20, 0.35)}
+          color={colors.PrimaryYellow}
+        />
+        <Text style={styles.topBar_title} numberOfLines={1}>
+          Przypomnienie o wydarzeniu
+        </Text>
+      </View>
       <View style={styles.topBar_side} />
     </View>
   );
@@ -219,7 +228,7 @@ const ReadyCheckScreen = () => {
     return (
       <View style={styles.centeredContainer}>
         <ActivityIndicator size="large" color={colors.PrimaryGreen} />
-        <Text style={styles.messageText}>Ładowanie Ready Check...</Text>
+        <Text style={styles.messageText}>Ładowanie przypomnienia...</Text>
       </View>
     );
   }
@@ -232,7 +241,7 @@ const ReadyCheckScreen = () => {
           size={scaleFont(64, 0.35)}
           color={colors.Danger}
         />
-        <Text style={styles.messageText}>Ready Check nie jest dostępny</Text>
+        <Text style={styles.messageText}>Przypomnienie nie jest dostępne</Text>
         <Pressable style={styles.primaryButton} onPress={goBack}>
           <Text style={styles.primaryButton_text}>WRÓĆ</Text>
         </Pressable>
@@ -249,7 +258,7 @@ const ReadyCheckScreen = () => {
           color={colors.Danger}
         />
         <Text style={styles.messageText}>
-          {errorMessage || "Nie udało się pobrać Ready Check"}
+          {errorMessage || "Nie udało się pobrać przypomnienia"}
         </Text>
         <Pressable style={styles.primaryButton} onPress={refresh}>
           <Text style={styles.primaryButton_text}>Spróbuj ponownie</Text>
@@ -261,9 +270,13 @@ const ReadyCheckScreen = () => {
     );
   }
 
-  const action = getActionForTab(activeTab, readyCheckState);
+  const action = getReadinessAction(readyCheckState);
   const isActionEnabled = action.disabledReason === null;
-  const isSaving = savingReadiness && activeTab !== "left";
+  const canLeave = getLeaveDisabledReason(readyCheckState) === null;
+  const squad = getEventSquad(readyCheckState.event);
+  const unregisteredPlayersCount = getUnregisteredPlayersCount(
+    readyCheckState.event,
+  );
   const participantsForTab = getParticipantsForTab(
     readyCheckState.participants,
     activeTab,
@@ -271,7 +284,13 @@ const ReadyCheckScreen = () => {
 
   const listHeader = (
     <View style={styles.listHeader}>
-      <ReadyCheckHeader readyCheckState={readyCheckState} isLive={isLive} />
+      <ReadyCheckHeader readyCheckState={readyCheckState} />
+
+      <EventSimpleCard
+        event={readyCheckState.event}
+        myStatus={getMyEventStatus(readyCheckState.currentUser)}
+        onPress={openEvent}
+      />
 
       {errorMessage && <Text style={styles.errorBanner}>{errorMessage}</Text>}
 
@@ -279,28 +298,49 @@ const ReadyCheckScreen = () => {
         activeTab={activeTab}
         onChange={setActiveTab}
         summary={readyCheckState.summary}
+        squad={squad}
       />
 
       <Pressable
         style={[
           styles.actionButton,
-          activeTab === "left" && styles.actionButton_danger,
-          (!isActionEnabled || isSaving) && styles.actionButton_disabled,
+          (!isActionEnabled || savingReadiness) && styles.actionButton_disabled,
         ]}
-        onPress={handleActionPress}
-        disabled={!isActionEnabled || isSaving}
+        onPress={() => handleSetReady(action.nextReady)}
+        disabled={!isActionEnabled || savingReadiness}
       >
-        {isSaving ? (
+        {savingReadiness ? (
           <ActivityIndicator size="small" color="#000" />
         ) : (
-          <Text style={styles.actionButton_text}>{action.label}</Text>
+          <>
+            <Ionicons name={action.icon} size={scaleFont(22)} color="#000" />
+            <Text style={styles.actionButton_text}>{action.label}</Text>
+          </>
         )}
       </Pressable>
       {action.disabledReason && (
         <Text style={styles.disabledReason}>{action.disabledReason}</Text>
       )}
+
+      <Pressable style={styles.secondaryButton} onPress={openEvent}>
+        <Text style={styles.secondaryButton_text}>Otwórz wydarzenie</Text>
+      </Pressable>
+
+      {unregisteredPlayersCount > 0 && (
+        <PlayerCardUnregister count={unregisteredPlayersCount} />
+      )}
     </View>
   );
+
+  const listFooter = canLeave ? (
+    <Pressable
+      style={styles.leaveButton}
+      onPress={() => setShowLeaveModal(true)}
+      hitSlop={SPACING.sm}
+    >
+      <Text style={styles.leaveButton_text}>Opuść wydarzenie</Text>
+    </Pressable>
+  ) : null;
 
   return (
     <View style={styles.screen}>
@@ -317,8 +357,13 @@ const ReadyCheckScreen = () => {
         )}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>Brak uczestników w tej zakładce</Text>
+          unregisteredPlayersCount > 0 ? null : (
+            <Text style={styles.emptyText}>
+              Brak uczestników w tej zakładce
+            </Text>
+          )
         }
+        ListFooterComponent={listFooter}
         contentContainerStyle={{ paddingBottom: insets.bottom + SPACING.lg }}
         showsVerticalScrollIndicator={false}
       />
@@ -389,11 +434,19 @@ const createStyles = (colors) =>
       width: scale(32),
       justifyContent: "center",
     },
+    topBar_titleRow: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: SPACING.sm,
+    },
     topBar_title: {
-      fontSize: scaleFont(18, 0.35),
+      fontSize: scaleFont(20, 0.35),
       color: colors.primaryText,
       fontFamily: "BarlowCondensed-Bold",
       textAlign: "center",
+      flexShrink: 1,
     },
 
     listHeader: {
@@ -407,22 +460,46 @@ const createStyles = (colors) =>
       marginBottom: SPACING.md,
     },
     actionButton: {
+      flexDirection: "row",
+      gap: SPACING.sm,
       backgroundColor: colors.PrimaryGreen,
-      borderRadius: BORDER_RADIUS.md,
+      borderRadius: BORDER_RADIUS.lg,
       paddingVertical: SPACING.md,
       alignItems: "center",
       justifyContent: "center",
-    },
-    actionButton_danger: {
-      backgroundColor: colors.Danger,
     },
     actionButton_disabled: {
       opacity: 0.4,
     },
     actionButton_text: {
-      fontSize: scaleFont(16, 0.35),
-      fontFamily: "BarlowCondensed-Bold",
+      fontSize: scaleFont(17, 0.35),
+      fontFamily: "Inter-SemiBold",
       color: "#000",
+    },
+    secondaryButton: {
+      marginTop: SPACING.md,
+      backgroundColor: colors.backgroundSecondary,
+      borderRadius: BORDER_RADIUS.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingVertical: SPACING.md,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    secondaryButton_text: {
+      fontSize: scaleFont(15, 0.35),
+      fontFamily: "Inter-Regular",
+      color: colors.primaryText,
+    },
+    leaveButton: {
+      alignSelf: "center",
+      marginTop: SPACING.lg,
+      paddingVertical: SPACING.sm,
+    },
+    leaveButton_text: {
+      fontSize: scaleFont(14, 0.35),
+      fontFamily: "Inter-Regular",
+      color: colors.Danger,
     },
     disabledReason: {
       fontSize: scaleFont(12, 0.3),

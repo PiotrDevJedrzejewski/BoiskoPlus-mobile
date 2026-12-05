@@ -115,8 +115,10 @@ export const getEventOccupancy = (event) => {
 /**
  * Skład meczu "zajęte/łącznie" (Plan §4.8). Działa dla zapisanego eventu
  * i dla danych formularza (bez `totalPlayers` z serwera).
- * NvN: organizator jest już wliczony w (totalPlayers - searchedPlayers).
- * "other": organizator doliczany tylko gdy gra.
+ * NvN: current = niezarejestrowani (getUnregisteredPlayersCount) + acceptedPlayers.
+ *      Organizator jest już wliczony w (totalPlayers - searchedPlayers),
+ *      więc `organizerPlays` nie zmienia wyniku.
+ * "other": brak niezarejestrowanych; organizator doliczany tylko gdy gra.
  */
 export const getEventSquad = ({
   format,
@@ -141,6 +143,25 @@ export const getEventSquad = ({
     current: squadTotal - searched + accepted,
     max: squadTotal,
   };
+};
+
+/**
+ * Uczestnicy zadeklarowani przez organizatora bez kont w aplikacji
+ * (karta PlayerCardUnregister): totalPlayers - searchedPlayers, np. 22 - 3 = 19.
+ * To stała część składu z getEventSquad — nie zmienia się po akceptacji graczy.
+ * Organizator należy do tej liczby (Plan §4.8), niezależnie od `organizerPlays`.
+ * "other" nie ma totalPlayers → 0.
+ */
+export const getUnregisteredPlayersCount = ({
+  format,
+  totalPlayers,
+  searchedPlayers,
+}) => {
+  const squadTotal = totalPlayers ?? getFormatTotalPlayers(format);
+  if (squadTotal === null) {
+    return 0;
+  }
+  return Math.max(0, squadTotal - Number(searchedPlayers ?? 0));
 };
 
 /** Krótki napis odległości ("3.4 KM") lub null. */

@@ -1,34 +1,65 @@
 import { StyleSheet, Text, View, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { useThemedStyles } from "../../context/themeStore";
 import { SPACING, BORDER_RADIUS } from "../../Theme/StyleConstants";
 import { scaleFont } from "../../Theme/ScalableStyles";
 
-// Counters come straight from the server summary; the client never recomputes them.
-const ReadyCheckTabs = ({ activeTab, onChange, summary }) => {
-  const { styles } = useThemedStyles(createStyles);
+// "Gotowi" and "Oczekujący" come straight from the server summary; the client never
+// recomputes them. "Łącznie" is the match squad (Plan §4.8), passed in as `squad`.
+const ReadyCheckTabs = ({ activeTab, onChange, summary, squad }) => {
+  const { styles, colors } = useThemedStyles(createStyles);
 
   const tabs = [
-    { key: "pending", label: "Oczekujący", count: summary.pending },
-    { key: "ready", label: "Gotowi", count: summary.ready },
-    { key: "left", label: "Odeszli", count: summary.left + summary.rejected },
+    {
+      key: "ready",
+      label: "Gotowi",
+      icon: "checkmark-circle-outline",
+      value: String(summary.ready),
+    },
+    {
+      key: "pending",
+      label: "Oczekujący",
+      icon: "time-outline",
+      value: String(summary.pending),
+    },
+    {
+      key: "all",
+      label: "Łącznie",
+      icon: "people-outline",
+      value: `${squad.current} / ${squad.max}`,
+    },
   ];
 
   return (
     <View style={styles.container}>
       {tabs.map((tab) => {
         const isActive = tab.key === activeTab;
+        const accentColor = isActive ? colors.PrimaryGreen : colors.secondaryText;
         return (
           <Pressable
             key={tab.key}
             style={[styles.tab, isActive && styles.tab_active]}
             onPress={() => onChange(tab.key)}
           >
-            <Text style={[styles.tab_label, isActive && styles.tab_label_active]}>
-              {tab.label}
-            </Text>
-            <Text style={[styles.tab_count, isActive && styles.tab_label_active]}>
-              {tab.count}
+            <View style={styles.tab_header}>
+              <Ionicons
+                name={tab.icon}
+                size={scaleFont(16, 0.35)}
+                color={accentColor}
+              />
+              <Text
+                style={[styles.tab_label, isActive && styles.tab_text_active]}
+                numberOfLines={1}
+              >
+                {tab.label}
+              </Text>
+            </View>
+            <Text
+              style={[styles.tab_value, isActive && styles.tab_text_active]}
+              numberOfLines={1}
+            >
+              {tab.value}
             </Text>
           </Pressable>
         );
@@ -49,8 +80,10 @@ const createStyles = (colors) =>
     tab: {
       flex: 1,
       alignItems: "center",
-      paddingVertical: SPACING.sm,
-      borderRadius: BORDER_RADIUS.md,
+      gap: SPACING.xs,
+      paddingVertical: SPACING.md,
+      paddingHorizontal: SPACING.xs,
+      borderRadius: BORDER_RADIUS.lg,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.backgroundSecondary,
@@ -59,17 +92,23 @@ const createStyles = (colors) =>
       borderColor: colors.PrimaryGreen,
       backgroundColor: colors.GlowGreen,
     },
+    tab_header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: SPACING.xs,
+    },
     tab_label: {
       fontSize: scaleFont(13, 0.35),
       fontFamily: "Inter-Regular",
       color: colors.secondaryText,
+      flexShrink: 1,
     },
-    tab_label_active: {
+    tab_value: {
+      fontSize: scaleFont(22, 0.35),
+      fontFamily: "Inter-SemiBold",
+      color: colors.primaryText,
+    },
+    tab_text_active: {
       color: colors.PrimaryGreen,
-    },
-    tab_count: {
-      fontSize: scaleFont(18, 0.35),
-      fontFamily: "BarlowCondensed-Bold",
-      color: colors.secondaryText,
     },
   });
